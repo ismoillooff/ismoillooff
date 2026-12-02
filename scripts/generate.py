@@ -20,11 +20,15 @@ the design. Keep that file outside the repository: it contains private data.
 from __future__ import annotations
 
 import datetime as dt
+import concurrent.futures
 import json
 import math
 import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -67,8 +71,11 @@ query($cursor: String) {
   viewer {
     login
     createdAt
+    public: repositories(privacy: PUBLIC, ownerAffiliations: OWNER) { totalCount }
+    private: repositories(privacy: PRIVATE, ownerAffiliations: OWNER) { totalCount }
     repositories(first: 50, after: $cursor, ownerAffiliations: OWNER,
                  orderBy: {field: PUSHED_AT, direction: DESC}) {
+      totalCount
       pageInfo { hasNextPage endCursor }
       nodes {
         name isPrivate isFork description pushedAt createdAt stargazerCount homepageUrl
@@ -82,9 +89,9 @@ query($cursor: String) {
 }"""
 
 CONTRIB_QUERY = """
-query {
+query($from: DateTime!, $to: DateTime!) {
   viewer {
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
     }
   }
@@ -98,33 +105,98 @@ def graphql(token: str, query: str, variables: dict | None = None) -> dict:
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
                  "User-Agent": "profile-readme-generator"},
     )
-    with urllib.request.urlopen(request, timeout=90) as response:
-        payload = json.load(response)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                payload = json.load(response)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise RuntimeError(f"GitHub API HTTP {error.code}; check METRICS_TOKEN permissions and expiry.") from None
+            time.sleep(2 ** attempt)
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise RuntimeError("GitHub API did not respond; keeping the last successful snapshot.") from None
+            time.sleep(2 ** attempt)
     if payload.get("errors"):
-        raise RuntimeError(payload["errors"])
+        raise RuntimeError("GitHub GraphQL returned errors; check the token's repository access.")
     return payload["data"]
+
+
+def validate_inventory(data: dict) -> None:
+    """Fail before publishing a partial snapshot or using another account's token."""
+    if data["login"].casefold() != CONFIG["user"].casefold():
+        raise RuntimeError("METRICS_TOKEN must belong to the configured GitHub user.")
+    repos = data["repos"]
+    if len({r["name"].casefold() for r in repos}) != len(repos):
+        raise RuntimeError("Repository inventory changed during pagination; retry the refresh.")
+    expected = data["inventory"]
+    public = sum(not r["isPrivate"] for r in repos)
+    if (len(repos) != expected["total"] or public != expected["public"]
+            or len(repos) - public != expected["private"]):
+        raise RuntimeError("Incomplete repository inventory; keeping the last successful snapshot.")
 
 
 def fetch() -> dict:
     cache = os.environ.get("PROFILE_CACHE")
     if cache and Path(cache).exists():
-        return json.loads(Path(cache).read_text(encoding="utf-8"))
-    token = os.environ.get("METRICS_TOKEN") or os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        data = json.loads(Path(cache).read_text(encoding="utf-8"))
+        validate_inventory(data)
+        return data
+    token = os.environ.get("METRICS_TOKEN") or os.environ.get("GH_TOKEN")
     if not token:
-        sys.exit("Set METRICS_TOKEN (or GH_TOKEN) to a token that can read your repositories.")
+        sys.exit("Set METRICS_TOKEN to an owner token with read access to ALL repositories, including future ones. See docs/analytics.md.")
     repos, cursor, viewer = [], None, None
+    seen_cursors = set()
+    inventory = None
     while True:
         viewer = graphql(token, REPOS_QUERY, {"cursor": cursor})["viewer"]
         page = viewer["repositories"]
+        counts = {"total": page["totalCount"], "public": viewer["public"]["totalCount"],
+                  "private": viewer["private"]["totalCount"]}
+        if inventory is not None and inventory != counts:
+            raise RuntimeError("Repository inventory changed during refresh; retry.")
+        inventory = counts
         repos.extend(page["nodes"])
         if not page["pageInfo"]["hasNextPage"]:
             break
         cursor = page["pageInfo"]["endCursor"]
-    calendar = graphql(token, CONTRIB_QUERY)["viewer"]["contributionsCollection"]["contributionCalendar"]
-    data = {"login": viewer["login"], "createdAt": viewer["createdAt"], "repos": repos, "calendar": calendar}
+        if not cursor or cursor in seen_cursors:
+            raise RuntimeError("GitHub returned an invalid pagination cursor.")
+        seen_cursors.add(cursor)
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    # GitHub contribution dates follow UTC. Use an explicit trailing-year window.
+    since = now.replace(year=now.year - 1, day=min(now.day, 28)) if now.month == 2 and now.day == 29 else now.replace(year=now.year - 1)
+    calendar = graphql(token, CONTRIB_QUERY, {"from": since.isoformat(), "to": now.isoformat()})["viewer"]["contributionsCollection"]["contributionCalendar"]
+    data = {"login": viewer["login"], "createdAt": viewer["createdAt"], "repos": repos,
+            "calendar": calendar, "inventory": inventory, "fetched_at": now.isoformat()}
+    validate_inventory(data)
     if cache:
         Path(cache).write_text(json.dumps(data), encoding="utf-8")
     return data
+
+
+def probe_site(item: dict) -> dict | None:
+    """Check websites only: a Telegram landing page does not prove bot health."""
+    parsed = urllib.parse.urlsplit(item["url"])
+    if parsed.scheme != "https" or parsed.hostname in ("t.me", "telegram.me"):
+        return None
+    request = urllib.request.Request(item["url"], headers={"User-Agent": "profile-site-check/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=12) as response:
+            status = response.status
+            response.read(1)
+        return {"name": item["name"], "url": item["url"], "status": status,
+                "state": "responding" if 200 <= status < 400 else "http_error"}
+    except urllib.error.HTTPError as error:
+        return {"name": item["name"], "url": item["url"], "status": error.code, "state": "http_error"}
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return {"name": item["name"], "url": item["url"], "status": None, "state": "unreachable"}
+
+
+def check_sites() -> list[dict]:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        return [result for result in pool.map(probe_site, CONFIG["live"]) if result is not None]
 
 
 # --------------------------------------------------------------------------- analysis
@@ -163,7 +235,8 @@ def primary_language(repos: list[dict]) -> tuple[str, str]:
 
 
 def analyse(data: dict) -> dict:
-    owned = [r for r in data["repos"] if not r["isFork"]]
+    validate_inventory(data)
+    owned = data["repos"]
     rules = CONFIG["exclude"]
     desc_rx = re.compile(rules["description_regex"])
 
@@ -172,7 +245,7 @@ def analyse(data: dict) -> dict:
                 or any(t in rules["topics"] for t in topics(repo))
                 or bool(repo["description"] and desc_rx.search(repo["description"])))
 
-    kept = [r for r in owned if not excluded(r)]
+    kept = [r for r in owned if not r["isFork"] and not excluded(r)]
 
     families: dict[str, list[dict]] = {}
     for repo in kept:
@@ -207,9 +280,17 @@ def analyse(data: dict) -> dict:
     # Contribution calendar.
     days = [(parse_date(d["date"]), d["contributionCount"])
             for w in data["calendar"]["weeks"] for d in w["contributionDays"]]
+    if not days:
+        raise RuntimeError("GitHub returned an empty contribution calendar.")
     days.sort()
-    today = days[-1][0]
-    counts = dict(days)
+    updated = dt.datetime.fromisoformat(data["fetched_at"]).astimezone(dt.timezone.utc)
+    today = updated.date()
+    counts = {d: c for d, c in days if d <= today}
+    if not counts:
+        raise RuntimeError("GitHub returned no contribution days before the refresh date.")
+    start = min(counts)
+    days = [(start + dt.timedelta(days=i), counts.get(start + dt.timedelta(days=i), 0))
+            for i in range((today - start).days + 1)]
     active = [d for d, c in days if c > 0]
     longest = run = 0
     for _, c in days:
@@ -231,7 +312,7 @@ def analyse(data: dict) -> dict:
                           if e["node"]["name"] == override), color)
             lang = override
         return {"commits": sum(commits(r) for r in repos), "repos": len(repos), "language": lang, "color": color,
-                "pushed": max(parse_date(r["pushedAt"]) for r in repos)}
+                "pushed": max(parse_date(r["pushedAt"] or r["createdAt"]) for r in repos)}
 
     by_name = {r["name"]: r for r in owned}
     featured = []
@@ -250,12 +331,13 @@ def analyse(data: dict) -> dict:
     return {
         "login": data["login"],
         "today": today,
+        "updated_at": updated.isoformat(),
+        "updated_label": f"{updated:%b} {updated.day}, {updated:%H:%M} UTC",
         "repos": len(owned),
         "public": public,
         "private": len(owned) - public,
-        "commits": sum(commits(r) for r in owned),
+        "commits": sum(commits(r) for r in owned if not r["isFork"]),
         "products": len(products),
-        "live": len(CONFIG["live"]),
         "language_count": len(lang_bytes),
         "languages": languages,
         "focus": focus,
@@ -437,7 +519,7 @@ def hero(t: dict, a: dict) -> str:
         ("out", "hayotbek · full-stack engineer"),
         ("cmd", "gh repo list --summary"),
         ("out", f"{a['repos']} repos · {a['commits']:,} commits"),
-        ("out", f"{a['products']} products · {a['live']} live"),
+        ("out", f"{a['products']} groups · {a['live']} sites up"),
         ("cmd", "cat stack.txt"),
         ("out", CONFIG["terminal_stack"]),
         ("cmd", ""),
@@ -497,11 +579,11 @@ def stats_card(t: dict, a: dict) -> str:
     W, H = 880, 290
     tiles = [
         ("REPOSITORIES", f"{a['repos']}", f"{a['public']} public · {a['private']} private", "accent"),
-        ("COMMITS", f"{a['commits']:,}", "across all repositories", "accent"),
+        ("REPO COMMITS", f"{a['commits']:,}", "default branches · all authors", "accent"),
         ("CONTRIBUTIONS", f"{a['contributions']:,}", "in the last 12 months", "accent"),
-        ("PRODUCTS", f"{a['products']}", "distinct systems shipped", "accent"),
-        ("LIVE IN PRODUCTION", f"{a['live']}", "sites & bots online", "green"),
-        ("LANGUAGES", f"{a['language_count']}", f"top: {a['languages'][0]['name']}", "accent"),
+        ("PROJECT GROUPS", f"{a['products']}", "non-forks · grouped by rules", "accent"),
+        ("SITES RESPONDING", f"{a['live']}/{len(a['site_checks'])}", "HTTP 2xx/3xx · bots excluded", "green" if a['live'] else "amber"),
+        ("LANGUAGES", f"{a['language_count']}", f"top: {a['languages'][0]['name']}" if a['languages'] else "no code detected", "accent"),
         ("ACTIVE DAYS", f"{a['active_days']}", f"since {fmt_date(a['first_active'])}", "accent"),
         ("LONGEST STREAK", f"{a['longest']} days", f"current: {a['current']} days", "amber"),
     ]
@@ -509,7 +591,7 @@ def stats_card(t: dict, a: dict) -> str:
     tw = (W - 2 * left - 3 * gap) / 4
     out = [frame(t, W, H),
            eyebrow(t, left, 42, "GITHUB AT A GLANCE",
-                   right=f"public + private · updated {fmt_date(a['today'])}", width=W)]
+                   right=f"public + private · {a['updated_label']}", width=W)]
     for i, (label, value, sub, tone) in enumerate(tiles):
         x = left + (i % 4) * (tw + gap)
         y = 64 + (i // 4) * (th + gap)
@@ -526,14 +608,14 @@ def stats_card(t: dict, a: dict) -> str:
             f'</g>')
     return document(W, H, "GitHub at a glance",
                     f"{a['repos']} repositories, {a['commits']} commits, {a['contributions']} contributions, "
-                    f"{a['products']} products, {a['live']} live", "".join(out))
+                    f"{a['products']} project groups, {a['live']} websites responding", "".join(out))
 
 
 def languages_card(t: dict, a: dict) -> str:
     W, H = 440, 296
     langs = a["languages"]
     out = [frame(t, W, H), eyebrow(t, 24, 40, "LANGUAGES",
-                                   f"share of code across {a['products']} products · public + private")]
+                                   f"share of code across {a['products']} groups · public + private")]
     bar_x, bar_w = 24, W - 48
     segs, cx = [], float(bar_x)
     for lang in langs:
@@ -543,7 +625,7 @@ def languages_card(t: dict, a: dict) -> str:
     out.append(f'<defs><clipPath id="bar"><rect x="{bar_x}" y="80" width="{bar_w}" height="10" rx="5"/></clipPath></defs>'
                f'<g clip-path="url(#bar)"><g class="grow">{"".join(segs)}</g></g>')
     col_w = (W - 48 - 24) / 2
-    top = max(l["pct"] for l in langs)
+    top = max((l["pct"] for l in langs), default=1)
     for i, lang in enumerate(langs):
         col, row = i // 5, i % 5
         x = 24 + col * (col_w + 24)
@@ -565,7 +647,7 @@ def focus_card(t: dict, a: dict) -> str:
     W, H = 440, 296
     focus = a["focus"]
     out = [frame(t, W, H), eyebrow(t, 24, 40, "FOCUS AREAS",
-                                   f"what the {a['products']} products are about · topic analysis")]
+                                   f"what the {a['products']} groups are about · topic analysis")]
     top = max(f["count"] for f in focus) or 1
     track_x, track_w = 204, 176
     for i, area in enumerate(focus):
@@ -631,7 +713,7 @@ def project_card(t: dict, item: dict, private: bool) -> str:
     out.append(f'<text x="44" y="35.5" class="sans" font-size="16" font-weight="700" fill="{t["accent"]}">{esc(item["title"])}</text>')
 
     if item.get("live"):
-        label, tone = "LIVE", "green"
+        label, tone = "WEBSITE", "accent"
     elif private:
         label, tone = "PRIVATE", "amber"
     else:
@@ -686,7 +768,7 @@ def footer(t: dict, a: dict) -> str:
             f'<text x="{W / 2}" y="36" text-anchor="middle" class="sans" font-size="15.5" fill="{t["text"]}">'
             f'Thanks for stopping by — let’s build something that works.</text>'
             f'<text x="{W / 2}" y="58" text-anchor="middle" class="mono" font-size="11" fill="{t["faint"]}">'
-            f'analytics regenerate daily from the GitHub API · updated {esc(fmt_date(a["today"]))}</text>')
+            f'GitHub API · refresh scheduled every 15 min · {esc(a["updated_label"])}</text>')
     extra = (".wave1{animation:w1 7s linear infinite}.wave2{animation:w2 5s linear infinite}"
              "@keyframes w1{to{transform:translateX(220px)}}@keyframes w2{to{transform:translateX(160px)}}")
     return document(W, H, "Thanks for visiting", "Animated footer", body, extra)
@@ -705,6 +787,8 @@ def write(path: Path, content: str) -> None:
 
 def main() -> None:
     a = analyse(fetch())
+    a["site_checks"] = check_sites()
+    a["live"] = sum(site["state"] == "responding" for site in a["site_checks"])
     for theme, t in THEMES.items():
         write(ASSETS / f"hero-{theme}.svg", hero(t, a))
         write(ASSETS / f"stats-{theme}.svg", stats_card(t, a))
@@ -719,10 +803,16 @@ def main() -> None:
 
     summary = {key: a[key] for key in ("repos", "public", "private", "commits", "products", "live", "language_count",
                                        "contributions", "active_days", "longest", "current", "window_total", "peak")}
-    summary.update(updated=a["today"].isoformat(), languages=a["languages"], focus=a["focus"])
+    summary.update(updated=a["today"].isoformat(), updated_at=a["updated_at"],
+                   source="GitHub GraphQL API", scope="token-accessible owned repositories, including forks",
+                   commit_scope="sum of non-fork default-branch histories, all authors; mirrors may overlap",
+                   product_scope="non-fork repositories after configured exclusions and family grouping",
+                   streak_scope="GitHub contribution calendar, trailing 12 months, UTC dates",
+                   site_checks=a["site_checks"], languages=a["languages"], focus=a["focus"])
     write(ASSETS / "stats.json", json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
     main()
+
