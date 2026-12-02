@@ -42,7 +42,7 @@ jobs:
     steps:
       - name: Validate credentials
         env:
-          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GPT }}
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: |
           if [ -z "$METRICS_TOKEN" ]; then
             echo "::error::METRICS_TOKEN is missing. Add an owner token with read access to ALL repositories. See docs/analytics.md. Last successful cards are preserved."
@@ -56,7 +56,7 @@ jobs:
           python-version: "3.12"
       - name: Fetch GitHub data and check websites
         env:
-          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GPT }}
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: python scripts/generate.py
       - name: Check out generated-data branch
         uses: actions/checkout@v4

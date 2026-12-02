@@ -20,8 +20,7 @@ it cannot inventory the account's other private repositories.
    Choose an expiry and renew it before it expires. Never put the token in code,
    an issue, or a chat message.
 3. In this repository's Settings → Secrets and variables → Actions, add a
-   repository secret named **METRICS_TOKEN** containing that token. The existing
-   **GPT** secret is also accepted as a fallback; METRICS_TOKEN takes precedence.
+   repository secret named **METRICS_TOKEN** containing that token.
 4. In Actions → Refresh profile → Run workflow, run the `main` branch once.
    Verify that **Analytics cards → Fetch GitHub data and check websites** succeeds
    and `profile-metrics/assets/stats.json` has a new `updated_at` timestamp.
@@ -38,6 +37,10 @@ the timestamp on the cards continues to show when the data was actually fetched.
 The `profile-metrics` branch must exist before the first run (initially copied
 from `main`). Frequent generated commits stay off `main` and do not inflate its
 default-branch history.
+
+The dedicated read-only token configured on December 2, 2026 expires on January 1,
+2027. Renew it and update METRICS_TOKEN before that date to keep automatic refresh
+working. The workflow deliberately does not reuse unrelated repository secrets.
 
 ## What each number means
 
