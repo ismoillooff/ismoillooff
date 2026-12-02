@@ -20,7 +20,8 @@ it cannot inventory the account's other private repositories.
    Choose an expiry and renew it before it expires. Never put the token in code,
    an issue, or a chat message.
 3. In this repository's Settings → Secrets and variables → Actions, add a
-   repository secret named **METRICS_TOKEN** containing that token.
+   repository secret named **METRICS_TOKEN** containing that token. The existing
+   **GPT** secret is also accepted as a fallback; METRICS_TOKEN takes precedence.
 4. In Actions → Refresh profile → Run workflow, run the `main` branch once.
    Verify that **Analytics cards → Fetch GitHub data and check websites** succeeds
    and `profile-metrics/assets/stats.json` has a new `updated_at` timestamp.
