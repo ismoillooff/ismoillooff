@@ -2,70 +2,76 @@ name: Refresh profile
 
 on:
   schedule:
-    - cron: "17 2 * * *" # daily, 07:17 Tashkent time
+    - cron: "7,22,37,52 * * * *" # analytics every 15 minutes; GitHub may delay runs
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "scripts/**"
-      - ".github/workflows/profile.yml"
+    paths: ["scripts/**", "tests/**", ".github/workflows/profile.yml"]
+  pull_request:
+    paths: ["scripts/**", "tests/**", ".github/workflows/profile.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: profile-refresh
+  group: profile-refresh-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  snake:
-    name: Contribution snake
+  tests:
+    name: Test analytics
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: Platane/snk@v3
+      - uses: actions/checkout@v4
         with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/snake-light.svg?palette=github-light&color_snake=#0f766e&color_dots=#ebedf0,#a7f3d0,#5eead4,#14b8a6,#0f766e
-            dist/snake-dark.svg?palette=github-dark&color_snake=#2dd4bf&color_dots=#161b22,#134e4a,#0f766e,#14b8a6,#2dd4bf
-      - uses: crazy-max/ghaction-github-pages@v4
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          target_branch: output
-          build_dir: dist
-          commit_message: "chore: update contribution snake"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
 
   cards:
     name: Analytics cards
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      # Needs read access to all of your repositories (private ones included),
-      # otherwise the numbers would silently drop to public-only. Without the
-      # secret this job leaves the committed cards untouched.
-      METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+    timeout-minutes: 8
+    permissions:
+      contents: write
     steps:
+      - name: Validate credentials
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          if [ -z "$METRICS_TOKEN" ]; then
+            echo "::error::METRICS_TOKEN is missing. Add an owner token with read access to ALL repositories. See docs/analytics.md. Last successful cards are preserved."
+            exit 1
+          fi
       - uses: actions/checkout@v4
-        if: env.METRICS_TOKEN != ''
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
-        if: env.METRICS_TOKEN != ''
         with:
           python-version: "3.12"
-      - name: Generate cards
-        if: env.METRICS_TOKEN != ''
+      - name: Fetch GitHub data and check websites
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: python scripts/generate.py
-      - name: Commit changes
-        if: env.METRICS_TOKEN != ''
+      - name: Check out generated-data branch
+        uses: actions/checkout@v4
+        with:
+          ref: profile-metrics
+          path: .profile-metrics
+      - name: Publish successful snapshot
         run: |
+          rsync -a --delete assets/ .profile-metrics/assets/
+          cd .profile-metrics
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets
-          if git diff --cached --quiet; then
-            echo "Cards are up to date."
-          else
+          if ! git diff --cached --quiet; then
             git commit -m "chore: refresh profile analytics"
-            git push
+            git push origin HEAD:profile-metrics
           fi
-      - name: Skip notice
-        if: env.METRICS_TOKEN == ''
-        run: echo "::notice::METRICS_TOKEN is not set — analytics cards were not refreshed."
+

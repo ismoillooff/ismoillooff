@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+.profile-metrics/
+.profile-cache*.json
