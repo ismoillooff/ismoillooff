@@ -1,67 +1,129 @@
 {
-  "repos": 49,
-  "public": 29,
-  "private": 20,
-  "commits": 864,
-  "products": 37,
-  "live": 11,
+  "repos": 52,
+  "public": 30,
+  "private": 22,
+  "commits": 920,
+  "products": 40,
+  "live": 9,
   "language_count": 23,
-  "contributions": 785,
-  "active_days": 42,
-  "longest": 16,
-  "current": 13,
-  "window_total": 785,
+  "contributions": 845,
+  "active_days": 47,
+  "longest": 18,
+  "current": 18,
+  "window_total": 845,
   "peak": 109,
-  "updated": "2026-11-27",
+  "updated": "2026-12-02",
+  "updated_at": "2026-12-02T03:03:42+00:00",
+  "source": "GitHub GraphQL API",
+  "scope": "token-accessible owned repositories, including forks",
+  "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
+  "product_scope": "non-fork repositories after configured exclusions and family grouping",
+  "streak_scope": "GitHub contribution calendar, trailing 12 months, UTC dates",
+  "site_checks": [
+    {
+      "name": "EduTester",
+      "url": "https://edutester.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "AvtoTester",
+      "url": "https://avtotester.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "Con-Dor",
+      "url": "https://con-dor.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "MYPRO",
+      "url": "https://mypro.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "JAWANTI PRO",
+      "url": "https://jawanti.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "ProGaming",
+      "url": "https://progaming.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "Altima Shop",
+      "url": "https://altimashop.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "Profi Pereezd",
+      "url": "https://profi-pereezd.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "Portfolio",
+      "url": "https://ismoillooff.uz",
+      "status": 200,
+      "state": "responding"
+    }
+  ],
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 42.40002878327154,
+      "pct": 42.01288681592911,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 36.25764484675228,
+      "pct": 36.746936234104936,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 14.068267123107162,
+      "pct": 13.887509478568866,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.11684026484986,
+      "pct": 3.3517387142925585,
       "color": "#f1e05a"
     },
     {
       "name": "Dart",
-      "pct": 1.6937509487269031,
+      "pct": 1.6191081540931367,
       "color": "#00B4AB"
     },
     {
       "name": "HTML",
-      "pct": 1.1680961753466266,
+      "pct": 1.1398681113546354,
       "color": "#e34c26"
     },
     {
       "name": "PHP",
-      "pct": 0.7845961968329843,
+      "pct": 0.7500194175050326,
       "color": "#4F5D95"
     },
     {
       "name": "Java",
-      "pct": 0.24302365386930525,
+      "pct": 0.2323137176177277,
       "color": "#b07219"
     },
     {
       "name": "Shell",
-      "pct": 0.08351497257065289,
+      "pct": 0.08236834809132114,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.18423703467269395,
+      "pct": 0.17725100844267955,
       "color": "#8b949e"
     }
   ],
@@ -72,7 +134,7 @@
     },
     {
       "label": "Websites & e-commerce",
-      "count": 10
+      "count": 11
     },
     {
       "label": "AI agents & LLM tooling",
