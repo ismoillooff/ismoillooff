@@ -143,9 +143,11 @@ def fetch() -> dict:
         data = json.loads(Path(cache).read_text(encoding="utf-8"))
         validate_inventory(data)
         return data
-    token = os.environ.get("METRICS_TOKEN") or os.environ.get("GH_TOKEN")
+    token = (os.environ.get("METRICS_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
     if not token:
         sys.exit("Set METRICS_TOKEN to an owner token with read access to ALL repositories, including future ones. See docs/analytics.md.")
+    if any(ord(ch) < 33 or ord(ch) > 126 for ch in token):
+        raise RuntimeError("METRICS_TOKEN contains internal whitespace or invalid characters; paste only the token.")
     repos, cursor, viewer = [], None, None
     seen_cursors = set()
     inventory = None

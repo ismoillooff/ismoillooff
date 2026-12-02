@@ -94,6 +94,7 @@ class AnalyticsTests(unittest.TestCase):
         calls = []
 
         def api(token, query, variables=None):
+            self.assertEqual(token, "test-fixture")
             calls.append((query, variables))
             if query == g.CONTRIB_QUERY:
                 self.assertLess(variables["from"], variables["to"])
@@ -106,7 +107,7 @@ class AnalyticsTests(unittest.TestCase):
                                                 "pageInfo": {"hasNextPage": offset + 50 < 121,
                                                              "endCursor": str(offset + 50)}}}}
 
-        with patch.dict(os.environ, {"METRICS_TOKEN": "test-fixture"}, clear=True), patch.object(g, "graphql", side_effect=api):
+        with patch.dict(os.environ, {"METRICS_TOKEN": "  test-fixture\n"}, clear=True), patch.object(g, "graphql", side_effect=api):
             data = g.fetch()
         self.assertEqual(len(data["repos"]), 121)
         self.assertEqual(len(calls), 4)
@@ -114,6 +115,12 @@ class AnalyticsTests(unittest.TestCase):
     def test_does_not_use_single_repository_github_token(self):
         with patch.dict(os.environ, {"GITHUB_TOKEN": "test-fixture"}, clear=True), self.assertRaises(SystemExit):
             g.fetch()
+
+    def test_malformed_secret_is_rejected_without_logging_its_value(self):
+        with patch.dict(os.environ, {"METRICS_TOKEN": "secret\nsecond-line"}, clear=True):
+            with self.assertRaises(RuntimeError) as caught:
+                g.fetch()
+        self.assertNotIn("second-line", str(caught.exception))
 
     def test_bot_landing_page_is_never_probed(self):
         with patch.object(g.urllib.request, "urlopen") as request:
