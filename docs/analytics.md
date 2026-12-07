@@ -44,6 +44,25 @@ working. From 14 days before expiry, each run adds a **Renew METRICS_TOKEN** war
 to the workflow summary (read from GitHub's token-expiration response header).
 The workflow deliberately does not reuse unrelated repository secrets.
 
+## Badges
+
+GitHub loads README images from other hosts through its camo proxy, which
+intermittently answers 504 for img.shields.io and skillicons.dev and then shows a
+broken image. The README therefore never links those hosts directly: every badge
+is listed under `badges` in `scripts/profile.config.json` and each refresh copies it
+to `assets/badges/<id>.svg` on `profile-metrics`, which the README loads.
+
+- To add or change a badge, edit its `url` in the config, run
+  `python scripts/generate.py` once locally (or copy the SVG by hand) and commit the
+  file to `assets/badges/` on `main`, then reference
+  `.../profile-metrics/assets/badges/<id>.svg` in the README.
+- The committed copy on `main` is the fallback: if a download fails, that badge
+  keeps its last good version and the run adds a **Badges kept from last copy**
+  warning. A test fails if any configured badge has no committed copy.
+- The followers badge is the dynamic shields endpoint, so its count updates on
+  each successful refresh. The profile-views counter (komarev.com) stays
+  external on purpose: a copy would stop counting views.
+
 ## What each number means
 
 | Card | Source and definition |
