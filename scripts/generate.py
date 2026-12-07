@@ -98,7 +98,12 @@ query($from: DateTime!, $to: DateTime!) {
 }"""
 
 
+# Expiry of the token used for this run, from GitHub's response header (fine-grained PATs send it).
+TOKEN_EXPIRES: str | None = None
+
+
 def graphql(token: str, query: str, variables: dict | None = None) -> dict:
+    global TOKEN_EXPIRES
     request = urllib.request.Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": query, "variables": variables or {}}).encode(),
@@ -109,6 +114,7 @@ def graphql(token: str, query: str, variables: dict | None = None) -> dict:
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
                 payload = json.load(response)
+                TOKEN_EXPIRES = response.headers.get("github-authentication-token-expiration") or TOKEN_EXPIRES
             break
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
@@ -121,6 +127,33 @@ def graphql(token: str, query: str, variables: dict | None = None) -> dict:
     if payload.get("errors"):
         raise RuntimeError("GitHub GraphQL returned errors; check the token's repository access.")
     return payload["data"]
+
+
+def token_expiry_warning(header: str | None, now: dt.datetime, days: int = 14) -> str | None:
+    """Return a GitHub Actions warning when the token expires within ``days``.
+
+    An expired token makes every refresh fail and freezes the cards, so warn while
+    there is still time to renew it. GitHub formats the header as
+    ``2027-01-01 00:00:00 UTC`` (some responses use a numeric offset instead).
+    """
+    match = re.match(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|Z|[+-]\d{2}:?\d{2})?$", (header or "").strip())
+    if not match:
+        return None
+    zone = match.group(3)
+    if zone and zone not in ("UTC", "Z"):
+        sign = 1 if zone[0] == "+" else -1
+        tz = dt.timezone(sign * dt.timedelta(hours=int(zone[1:3]), minutes=int(zone[-2:])))
+    else:
+        tz = dt.timezone.utc
+    expires = dt.datetime.fromisoformat(f"{match.group(1)}T{match.group(2)}").replace(tzinfo=tz)
+    left = expires - now
+    if left > dt.timedelta(days=days):
+        return None
+    when = f"{expires:%b} {expires.day}, {expires.year}"
+    status = "has expired" if left.total_seconds() <= 0 else f"expires on {when} ({plural(left.days, 'day')} left)"
+    # Annotation properties are comma-separated, so the title itself must not contain a comma.
+    return (f"::warning title=Renew METRICS_TOKEN::METRICS_TOKEN {status}. "
+            "Create a new fine-grained token and update the METRICS_TOKEN secret (see docs/analytics.md).")
 
 
 def validate_inventory(data: dict) -> None:
@@ -222,6 +255,10 @@ def parse_date(value: str) -> dt.date:
 
 def fmt_date(day: dt.date, year: bool = True) -> str:
     return f"{day:%b} {day.day}, {day.year}" if year else f"{day:%b} {day.day}"
+
+
+def plural(count: int, word: str) -> str:
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
 
 
 def primary_language(repos: list[dict]) -> tuple[str, str]:
@@ -587,7 +624,7 @@ def stats_card(t: dict, a: dict) -> str:
         ("SITES RESPONDING", f"{a['live']}/{len(a['site_checks'])}", "HTTP 2xx/3xx · bots excluded", "green" if a['live'] else "amber"),
         ("LANGUAGES", f"{a['language_count']}", f"top: {a['languages'][0]['name']}" if a['languages'] else "no code detected", "accent"),
         ("ACTIVE DAYS", f"{a['active_days']}", f"since {fmt_date(a['first_active'])}", "accent"),
-        ("LONGEST STREAK", f"{a['longest']} days", f"current: {a['current']} days", "amber"),
+        ("LONGEST STREAK", plural(a["longest"], "day"), f"current: {plural(a['current'], 'day')}", "amber"),
     ]
     left, gap, th = 28, 12, 94
     tw = (W - 2 * left - 3 * gap) / 4
@@ -755,6 +792,31 @@ def project_card(t: dict, item: dict, private: bool) -> str:
     return document(W, H, item["title"], item["blurb"], f'<g class="fade">{"".join(out)}</g>')
 
 
+def status_badge(site: dict, checked: str) -> str:
+    """Status pill for the README's live table, from this runner's own HTTP check.
+
+    Third-party badge services often cannot reach .uz hosts, which left the table
+    with broken images. One theme-neutral pill per site reads on light and dark.
+    """
+    if site["state"] == "responding":
+        label, color = "online", "#1a7f37"
+    elif site["state"] == "http_error":
+        label, color = f"HTTP {site['status']}", "#9a6700"
+    else:
+        label, color = "offline", "#cf222e"
+    W, H = round(text_width(label, 11, mono=True) + 30), 20
+    dot = '<circle cx="11" cy="10" r="3.2" fill="#ffffff"/>'
+    if site["state"] == "responding":
+        dot += '<circle class="pulse" cx="11" cy="10" r="3.2" fill="#ffffff"/>'
+    body = (f'<rect width="{W}" height="{H}" rx="10" fill="{color}"/>{dot}'
+            f'<text x="{(W + 10) / 2:.1f}" y="14" text-anchor="middle" class="mono" font-size="11" '
+            f'font-weight="600" fill="#ffffff">{esc(label)}</text>')
+    detail = f"HTTP {site['status']}" if site.get("status") else "no response"
+    host = urllib.parse.urlsplit(site["url"]).hostname
+    return document(W, H, f"{site['name']}: {label}",
+                    f"{host} answered {detail} to the check from GitHub Actions at {checked}", body)
+
+
 def footer(t: dict, a: dict) -> str:
     W, H = 880, 108
 
@@ -789,8 +851,13 @@ def write(path: Path, content: str) -> None:
 
 def main() -> None:
     a = analyse(fetch())
+    warning = token_expiry_warning(TOKEN_EXPIRES, dt.datetime.now(dt.timezone.utc))
+    if warning:
+        print(warning)
     a["site_checks"] = check_sites()
     a["live"] = sum(site["state"] == "responding" for site in a["site_checks"])
+    for site in a["site_checks"]:
+        write(ASSETS / "status" / f"{slugify(site['name'])}.svg", status_badge(site, a["updated_label"]))
     for theme, t in THEMES.items():
         write(ASSETS / f"hero-{theme}.svg", hero(t, a))
         write(ASSETS / f"stats-{theme}.svg", stats_card(t, a))

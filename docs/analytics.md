@@ -40,7 +40,9 @@ default-branch history.
 
 The dedicated read-only token configured on December 2, 2026 expires on January 1,
 2027. Renew it and update METRICS_TOKEN before that date to keep automatic refresh
-working. The workflow deliberately does not reuse unrelated repository secrets.
+working. From 14 days before expiry, each run adds a **Renew METRICS_TOKEN** warning
+to the workflow summary (read from GitHub's token-expiration response header).
+The workflow deliberately does not reuse unrelated repository secrets.
 
 ## What each number means
 
@@ -51,6 +53,7 @@ working. The workflow deliberately does not reuse unrelated repository secrets.
 | Contributions | GitHub contribution-calendar total for the trailing 12 months, with the token's permitted visibility. GitHub contribution eligibility rules apply. |
 | Project groups | Non-fork repositories after exclusions and family regexes in `scripts/profile.config.json`. New unmatched repos form new groups. This does not certify that a product shipped. |
 | Sites responding | Configured HTTPS websites returning HTTP 2xx/3xx from the runner, shown as responding/checked. Telegram links are excluded: a landing page cannot verify bot health. This is a reachability check, not an uptime guarantee. |
+| Live-table status pills | `assets/status/<site>.svg`, one per configured website, from the same runner check: `online` (2xx/3xx), `HTTP <code>` (other HTTP answer) or `offline` (no answer). Generated here because third-party badge services often cannot reach `.uz` hosts. |
 | Languages | GitHub language bytes, using the largest repo per project group to reduce duplicate versions. Each repo's top 25 languages are requested. |
 | Active days / longest streak | Activity in the trailing 12-month calendar using UTC dates; not lifetime records. A current streak may end yesterday if today has no contributions yet. |
 
