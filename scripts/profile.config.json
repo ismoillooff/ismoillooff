@@ -137,8 +137,8 @@
         "React",
         "Django",
         "FastAPI",
-        "PostgreSQL",
-        "JWT"
+        "JWT",
+        "SQLite"
       ]
     },
     {
@@ -179,26 +179,27 @@
       ]
     },
     {
-      "repo": "Telegram-Claude-Agent",
-      "title": "Telegram Claude Agent",
-      "badge": "AI AGENT",
-      "blurb": "Turns a Telegram account into an AI sales rep: GramJS userbot bridged to Claude Code via MCP; leads go to Google Sheets.",
+      "repo": "sms-otp-telegram-bot",
+      "title": "SMS OTP Bot",
+      "badge": "TELEGRAM BOT",
+      "blurb": "Phone-number verification with SMS one-time codes: hashed OTPs, expiry, attempt and resend limits, idempotent sends, uz / ru.",
       "tags": [
-        "TypeScript",
-        "Bun",
-        "MCP",
-        "GramJS"
+        "aiogram 3",
+        "Docker",
+        "GitHub Actions",
+        "pytest"
       ]
     },
     {
-      "repo": "Agents-Comand",
-      "title": "Agents Command",
-      "badge": "AI TOOLING",
-      "blurb": "Ready-made team of Claude Code subagents — backend, frontend, infra, data, product, growth and QA roles.",
+      "repo": "Nyro-Soft",
+      "title": "Nyro Soft",
+      "badge": "STUDIO SITE",
+      "blurb": "Nyro Soft studio site: prerendered React Router 7, interactive demo, 4-step project brief, uz / ru with Playwright e2e tests.",
       "tags": [
-        "Claude Code",
-        "Multi-agent",
-        "Prompt engineering"
+        "React Router 7",
+        "Vite 8",
+        "TypeScript",
+        "Playwright"
       ]
     },
     {

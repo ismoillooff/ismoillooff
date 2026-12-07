@@ -139,6 +139,40 @@ class AnalyticsTests(unittest.TestCase):
         with patch.object(g.urllib.request, "urlopen", side_effect=TimeoutError):
             self.assertEqual(g.probe_site(site)["state"], "unreachable")
 
+    def test_status_badges_cover_every_state(self):
+        cases = [({"state": "responding", "status": 200}, "online"),
+                 ({"state": "http_error", "status": 503}, "HTTP 503"),
+                 ({"state": "unreachable", "status": None}, "offline")]
+        for extra, label in cases:
+            site = {"name": "Demo & Co", "url": "https://example.com", **extra}
+            with self.subTest(label=label):
+                svg = g.status_badge(site, "Dec 8, 09:00 UTC")
+                root = ET.fromstring(svg)
+                self.assertIn(f">{label}<", svg)
+                self.assertIn("example.com", svg)
+                self.assertGreater(float(root.get("width")), 40)
+        self.assertNotIn('class="pulse"', g.status_badge({"name": "d", "url": "https://example.com",
+                                                          "state": "unreachable", "status": None}, "now"))
+
+    def test_token_expiry_warning_only_near_expiry(self):
+        now = dt.datetime(2026, 12, 20, tzinfo=dt.timezone.utc)
+        self.assertIsNone(g.token_expiry_warning(None, now))
+        self.assertIsNone(g.token_expiry_warning("not a date", now))
+        self.assertIsNone(g.token_expiry_warning("2027-03-01 00:00:00 UTC", now))
+        soon = g.token_expiry_warning("2027-01-01 00:00:00 UTC", now)
+        self.assertTrue(soon.startswith("::warning title=Renew METRICS_TOKEN::"))
+        self.assertIn("Jan 1, 2027 (12 days left)", soon)
+        self.assertNotIn(",", soon.split("::")[1])  # annotation properties are comma-separated
+        self.assertIn("Jan 1, 2027", g.token_expiry_warning("2027-01-01 09:00:00 +0500", now))
+        self.assertIn("has expired", g.token_expiry_warning("2026-12-19 00:00:00 UTC", now))
+
+    def test_streak_labels_use_singular_for_one_day(self):
+        result = g.analyse(fixture())
+        result.update(live=0, site_checks=[])
+        svg = g.stats_card(g.THEMES["dark"], result)
+        self.assertIn("current: 1 day<", svg)
+        self.assertIn(">2 days<", svg)
+
     def test_failed_api_never_rewrites_existing_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
             assets = Path(tmp) / "assets"
@@ -158,6 +192,7 @@ class AnalyticsTests(unittest.TestCase):
                 g.main()
             summary = json.loads((Path(tmp) / "stats.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["live"], 1)
+            self.assertIn(">online<", (Path(tmp) / "status" / "demo.svg").read_text(encoding="utf-8"))
             self.assertEqual(summary["updated_at"], "2026-12-02T08:15:00+00:00")
             for file in Path(tmp).rglob("*"):
                 if file.is_file():
