@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
@@ -173,6 +174,45 @@ class AnalyticsTests(unittest.TestCase):
         self.assertIn("current: 1 day<", svg)
         self.assertIn(">2 days<", svg)
 
+    def test_fetch_badge_accepts_only_wellformed_svg(self):
+        def answer(body):
+            response = MagicMock()
+            response.__enter__.return_value.read.return_value = body
+            return response
+        svg = b'  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
+        cases = [(svg, svg), (b"<!doctype html><html></html>", None), (b"<svg><unclosed></svg>", None),
+                 (b"<svg>" + b" " * g.MAX_BADGE_BYTES + b"</svg>", None)]
+        for body, expected in cases:
+            with self.subTest(body=body[:20]), patch.object(g.urllib.request, "urlopen", return_value=answer(body)):
+                self.assertEqual(g.fetch_badge("https://img.shields.io/badge/x-1-blue"), expected)
+        with patch.object(g.urllib.request, "urlopen", side_effect=TimeoutError):
+            self.assertIsNone(g.fetch_badge("https://img.shields.io/badge/x-1-blue"))
+
+    def test_failed_badge_download_keeps_last_copy(self):
+        badges = [{"id": "kept", "url": "https://example.com/kept"}, {"id": "fresh", "url": "https://example.com/fresh"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            (assets / "badges").mkdir()
+            (assets / "badges" / "kept.svg").write_text("last-good", encoding="utf-8")
+            fetched = lambda url: None if url.endswith("kept") else b"<svg/>"
+            with patch.dict(g.CONFIG, {"badges": badges}), patch.object(g, "fetch_badge", side_effect=fetched):
+                self.assertEqual(g.refresh_badges(assets), ["kept"])
+            self.assertEqual((assets / "badges" / "kept.svg").read_text(encoding="utf-8"), "last-good")
+            self.assertEqual((assets / "badges" / "fresh.svg").read_bytes(), b"<svg/>")
+
+    def test_readme_badges_are_local_and_have_fallback_copies(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for host in ("img.shields.io", "skillicons.dev"):
+            self.assertNotIn(host, readme, "load badges from assets/badges, not through GitHub's image proxy")
+        configured = {b["id"] for b in g.CONFIG["badges"]}
+        used = set(re.findall(r"/assets/badges/([a-z0-9-]+)\.svg", readme))
+        self.assertTrue(used)
+        self.assertLessEqual(used, configured)
+        for badge_id in configured:
+            fallback = ROOT / "assets" / "badges" / f"{badge_id}.svg"
+            self.assertTrue(fallback.is_file(), f"commit a fallback copy: {fallback}")
+            ET.fromstring(fallback.read_bytes())
+
     def test_failed_api_never_rewrites_existing_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
             assets = Path(tmp) / "assets"
@@ -188,7 +228,8 @@ class AnalyticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             checks = [{"name": "demo", "url": "https://example.com", "status": 200, "state": "responding"}]
             with patch.object(g, "ASSETS", Path(tmp)), patch.object(g, "fetch", return_value=fixture()), \
-                 patch.object(g, "check_sites", return_value=checks), contextlib.redirect_stdout(io.StringIO()):
+                 patch.object(g, "check_sites", return_value=checks), patch.object(g, "fetch_badge", return_value=None), \
+                 contextlib.redirect_stdout(io.StringIO()):
                 g.main()
             summary = json.loads((Path(tmp) / "stats.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["live"], 1)

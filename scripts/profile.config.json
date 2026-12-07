@@ -394,5 +394,115 @@
         "frontend-tools"
       ]
     }
+  ],
+  "badges": [
+    {
+      "id": "website",
+      "url": "https://img.shields.io/badge/ismoillooff.uz-0d1117?style=for-the-badge&logo=googlechrome&logoColor=2dd4bf"
+    },
+    {
+      "id": "telegram",
+      "url": "https://img.shields.io/badge/Telegram-0d1117?style=for-the-badge&logo=telegram&logoColor=26A5E4"
+    },
+    {
+      "id": "email",
+      "url": "https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335"
+    },
+    {
+      "id": "followers",
+      "url": "https://img.shields.io/github/followers/ismoillooff?style=for-the-badge&logo=github&label=Followers&labelColor=0d1117&color=0f766e"
+    },
+    {
+      "id": "telegram-bot",
+      "url": "https://img.shields.io/badge/-Telegram%20bot-26A5E4?style=flat-square&logo=telegram&logoColor=white"
+    },
+    {
+      "id": "stack-languages",
+      "url": "https://skillicons.dev/icons?i=py,ts,js,php,dart,html,css,bash&perline=8"
+    },
+    {
+      "id": "stack-frontend",
+      "url": "https://skillicons.dev/icons?i=react,nextjs,vite,tailwind,threejs,electron,flutter&perline=8"
+    },
+    {
+      "id": "stack-backend",
+      "url": "https://skillicons.dev/icons?i=django,fastapi,flask,nodejs,nestjs,express,bun&perline=8"
+    },
+    {
+      "id": "stack-data",
+      "url": "https://skillicons.dev/icons?i=postgres,mysql,sqlite,redis&perline=8"
+    },
+    {
+      "id": "stack-devops",
+      "url": "https://skillicons.dev/icons?i=docker,nginx,linux,ubuntu,cloudflare,workers,githubactions,git&perline=8"
+    },
+    {
+      "id": "stack-tools",
+      "url": "https://skillicons.dev/icons?i=vscode,figma,postman,vitest,md&perline=8"
+    },
+    {
+      "id": "ai-claude",
+      "url": "https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white"
+    },
+    {
+      "id": "ai-anthropic-api",
+      "url": "https://img.shields.io/badge/Anthropic%20API-191919?style=flat-square&logo=anthropic&logoColor=white"
+    },
+    {
+      "id": "ai-gemini",
+      "url": "https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white"
+    },
+    {
+      "id": "ai-openrouter",
+      "url": "https://img.shields.io/badge/OpenRouter-6566F1?style=flat-square&logo=openrouter&logoColor=white"
+    },
+    {
+      "id": "ai-mcp",
+      "url": "https://img.shields.io/badge/MCP-111111?style=flat-square&logo=modelcontextprotocol&logoColor=white"
+    },
+    {
+      "id": "ai-telegram-bot-api",
+      "url": "https://img.shields.io/badge/Telegram%20Bot%20API-26A5E4?style=flat-square&logo=telegram&logoColor=white"
+    },
+    {
+      "id": "ai-aiogram",
+      "url": "https://img.shields.io/badge/aiogram%203-2CA5E0?style=flat-square"
+    },
+    {
+      "id": "ai-telethon",
+      "url": "https://img.shields.io/badge/Telethon-0088CC?style=flat-square"
+    },
+    {
+      "id": "ai-celery",
+      "url": "https://img.shields.io/badge/Celery-37814A?style=flat-square&logo=celery&logoColor=white"
+    },
+    {
+      "id": "ai-google-sheets",
+      "url": "https://img.shields.io/badge/Google%20Sheets-34A853?style=flat-square&logo=googlesheets&logoColor=white"
+    },
+    {
+      "id": "ai-meta-lead-ads",
+      "url": "https://img.shields.io/badge/Meta%20Lead%20Ads-0467DF?style=flat-square&logo=meta&logoColor=white"
+    },
+    {
+      "id": "ai-payme",
+      "url": "https://img.shields.io/badge/Payme-00CCCC?style=flat-square"
+    },
+    {
+      "id": "ai-click",
+      "url": "https://img.shields.io/badge/Click-0073FF?style=flat-square"
+    },
+    {
+      "id": "cta-telegram",
+      "url": "https://img.shields.io/badge/Message%20on%20Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white"
+    },
+    {
+      "id": "cta-email",
+      "url": "https://img.shields.io/badge/Send%20an%20email-EA4335?style=for-the-badge&logo=gmail&logoColor=white"
+    },
+    {
+      "id": "cta-portfolio",
+      "url": "https://img.shields.io/badge/See%20my%20portfolio-0f766e?style=for-the-badge&logo=googlechrome&logoColor=white"
+    }
   ]
 }

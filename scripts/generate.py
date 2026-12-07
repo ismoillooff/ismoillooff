@@ -31,6 +31,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -232,6 +233,50 @@ def probe_site(item: dict) -> dict | None:
 def check_sites() -> list[dict]:
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         return [result for result in pool.map(probe_site, CONFIG["live"]) if result is not None]
+
+
+# --------------------------------------------------------------------------- badges
+# GitHub serves README images from other hosts through its camo proxy, which
+# intermittently answers 504 for img.shields.io and skillicons.dev and then
+# shows a broken image. Badges are therefore copied into assets/badges/ and the
+# README loads them from this repository. Committed copies on main are the
+# fallback: a badge that fails to download keeps its last good version.
+
+MAX_BADGE_BYTES = 200_000
+
+
+def fetch_badge(url: str) -> bytes | None:
+    """Download one badge; None unless the answer is a well-formed SVG of sane size."""
+    request = urllib.request.Request(url, headers={"User-Agent": "profile-readme-generator",
+                                                   "Accept": "image/svg+xml"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            body = response.read(MAX_BADGE_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None
+    if len(body) > MAX_BADGE_BYTES or not body.lstrip().startswith(b"<svg"):
+        return None
+    try:
+        ET.fromstring(body)
+    except ET.ParseError:
+        return None
+    return body
+
+
+def refresh_badges(assets: Path) -> list[str]:
+    """Write every configured badge to ``assets/badges/<id>.svg``; return the ids that failed."""
+    items = CONFIG.get("badges", [])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        bodies = list(pool.map(fetch_badge, [item["url"] for item in items]))
+    failed = []
+    for item, body in zip(items, bodies):
+        if body is None:
+            failed.append(item["id"])
+            continue
+        target = assets / "badges" / f"{item['id']}.svg"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+    return failed
 
 
 # --------------------------------------------------------------------------- analysis
@@ -858,6 +903,10 @@ def main() -> None:
     a["live"] = sum(site["state"] == "responding" for site in a["site_checks"])
     for site in a["site_checks"]:
         write(ASSETS / "status" / f"{slugify(site['name'])}.svg", status_badge(site, a["updated_label"]))
+    failed = refresh_badges(ASSETS)
+    if failed:
+        print(f"::warning title=Badges kept from last copy::Could not download {', '.join(failed)}; "
+              "the previously committed badges stay in place.")
     for theme, t in THEMES.items():
         write(ASSETS / f"hero-{theme}.svg", hero(t, a))
         write(ASSETS / f"stats-{theme}.svg", stats_card(t, a))
