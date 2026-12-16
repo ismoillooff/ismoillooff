@@ -2,18 +2,18 @@
   "repos": 53,
   "public": 30,
   "private": 23,
-  "commits": 1182,
+  "commits": 1221,
   "products": 41,
-  "live": 9,
+  "live": 6,
   "language_count": 23,
-  "contributions": 1110,
+  "contributions": 1149,
   "active_days": 59,
   "longest": 21,
   "current": 3,
-  "window_total": 1110,
+  "window_total": 1149,
   "peak": 109,
   "updated": "2026-12-16",
-  "updated_at": "2026-12-16T07:30:24+00:00",
+  "updated_at": "2026-12-16T18:17:26+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -23,20 +23,20 @@
     {
       "name": "EduTester",
       "url": "https://edutester.uz",
-      "status": 200,
-      "state": "responding"
+      "status": null,
+      "state": "unreachable"
     },
     {
       "name": "AvtoTester",
       "url": "https://avtotester.uz",
-      "status": 200,
-      "state": "responding"
+      "status": null,
+      "state": "unreachable"
     },
     {
       "name": "Con-Dor",
       "url": "https://con-dor.uz",
-      "status": 200,
-      "state": "responding"
+      "status": null,
+      "state": "unreachable"
     },
     {
       "name": "MYPRO",
@@ -78,52 +78,52 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 42.69203253947457,
+      "pct": 42.832604588114116,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 36.55386612947863,
+      "pct": 36.33308245296274,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 13.647085802126341,
+      "pct": 13.624448010386237,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.1397832356839457,
+      "pct": 3.1174672744711898,
       "color": "#f1e05a"
     },
     {
       "name": "Dart",
-      "pct": 1.5091681079664634,
+      "pct": 1.495930167860226,
       "color": "#00B4AB"
     },
     {
       "name": "HTML",
-      "pct": 1.0742596681186032,
+      "pct": 1.0661526941907393,
       "color": "#e34c26"
     },
     {
       "name": "PHP",
-      "pct": 0.6990918935172432,
+      "pct": 0.6929596829528366,
       "color": "#4F5D95"
     },
     {
       "name": "Java",
-      "pct": 0.4247739728823233,
+      "pct": 0.5683043397183273,
       "color": "#b07219"
     },
     {
       "name": "Shell",
-      "pct": 0.09472327068580072,
+      "pct": 0.10528462576598241,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.16521538006607975,
+      "pct": 0.1637661635776058,
       "color": "#8b949e"
     }
   ],
