@@ -1,19 +1,19 @@
 {
-  "repos": 53,
-  "public": 30,
-  "private": 23,
-  "commits": 1234,
-  "products": 41,
+  "repos": 64,
+  "public": 39,
+  "private": 25,
+  "commits": 1245,
+  "products": 52,
   "live": 9,
   "language_count": 23,
-  "contributions": 1162,
+  "contributions": 1183,
   "active_days": 60,
   "longest": 21,
   "current": 4,
-  "window_total": 1162,
+  "window_total": 1183,
   "peak": 109,
   "updated": "2026-12-17",
-  "updated_at": "2026-12-17T18:06:40+00:00",
+  "updated_at": "2026-12-17T21:58:40+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -78,52 +78,52 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 43.03802704020154,
+      "pct": 42.99746634900286,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 36.14409830078417,
+      "pct": 37.2401094316087,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 13.663795260845362,
+      "pct": 12.43795362546194,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.0933462085563788,
+      "pct": 3.0281552290997547,
       "color": "#f1e05a"
     },
     {
-      "name": "Dart",
-      "pct": 1.4843555699555755,
-      "color": "#00B4AB"
-    },
-    {
       "name": "HTML",
-      "pct": 1.0579034530126774,
+      "pct": 1.9814092386262134,
       "color": "#e34c26"
     },
     {
-      "name": "PHP",
-      "pct": 0.6875979823423155,
-      "color": "#4F5D95"
+      "name": "Dart",
+      "pct": 1.056509142048586,
+      "color": "#00B4AB"
     },
     {
       "name": "Java",
-      "pct": 0.5639071463459143,
+      "pct": 0.5522849506486596,
       "color": "#b07219"
     },
     {
+      "name": "PHP",
+      "pct": 0.4894066954729453,
+      "color": "#4F5D95"
+    },
+    {
       "name": "Shell",
-      "pct": 0.10446999735954685,
+      "pct": 0.09898342976698704,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.16249904059651812,
+      "pct": 0.11772190826334766,
       "color": "#8b949e"
     }
   ],
