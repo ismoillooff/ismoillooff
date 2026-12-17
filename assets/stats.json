@@ -4,7 +4,7 @@
   "private": 23,
   "commits": 1221,
   "products": 41,
-  "live": 6,
+  "live": 9,
   "language_count": 23,
   "contributions": 1149,
   "active_days": 59,
@@ -12,8 +12,8 @@
   "current": 3,
   "window_total": 1149,
   "peak": 109,
-  "updated": "2026-12-16",
-  "updated_at": "2026-12-16T18:17:26+00:00",
+  "updated": "2026-12-17",
+  "updated_at": "2026-12-17T00:15:21+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -23,20 +23,20 @@
     {
       "name": "EduTester",
       "url": "https://edutester.uz",
-      "status": null,
-      "state": "unreachable"
+      "status": 200,
+      "state": "responding"
     },
     {
       "name": "AvtoTester",
       "url": "https://avtotester.uz",
-      "status": null,
-      "state": "unreachable"
+      "status": 200,
+      "state": "responding"
     },
     {
       "name": "Con-Dor",
       "url": "https://con-dor.uz",
-      "status": null,
-      "state": "unreachable"
+      "status": 200,
+      "state": "responding"
     },
     {
       "name": "MYPRO",
