@@ -2,18 +2,18 @@
   "repos": 53,
   "public": 30,
   "private": 23,
-  "commits": 1221,
+  "commits": 1229,
   "products": 41,
-  "live": 9,
+  "live": 7,
   "language_count": 23,
-  "contributions": 1149,
-  "active_days": 59,
+  "contributions": 1157,
+  "active_days": 60,
   "longest": 21,
-  "current": 3,
-  "window_total": 1149,
+  "current": 4,
+  "window_total": 1157,
   "peak": 109,
   "updated": "2026-12-17",
-  "updated_at": "2026-12-17T06:00:56+00:00",
+  "updated_at": "2026-12-17T12:49:40+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -59,8 +59,8 @@
     {
       "name": "Altima Shop",
       "url": "https://altimashop.uz",
-      "status": 200,
-      "state": "responding"
+      "status": null,
+      "state": "unreachable"
     },
     {
       "name": "Profi Pereezd",
@@ -71,59 +71,59 @@
     {
       "name": "Portfolio",
       "url": "https://ismoillooff.uz",
-      "status": 200,
-      "state": "responding"
+      "status": null,
+      "state": "unreachable"
     }
   ],
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 42.832604588114116,
+      "pct": 42.937545411769364,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 36.33308245296274,
+      "pct": 36.25204409735427,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 13.624448010386237,
+      "pct": 13.623171728002726,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.1174672744711898,
+      "pct": 3.1076839576053628,
       "color": "#f1e05a"
     },
     {
       "name": "Dart",
-      "pct": 1.495930167860226,
+      "pct": 1.4912356009080165,
       "color": "#00B4AB"
     },
     {
       "name": "HTML",
-      "pct": 1.0661526941907393,
+      "pct": 1.062806866082121,
       "color": "#e34c26"
     },
     {
       "name": "PHP",
-      "pct": 0.6929596829528366,
+      "pct": 0.6907850188564121,
       "color": "#4F5D95"
     },
     {
       "name": "Java",
-      "pct": 0.5683043397183273,
+      "pct": 0.5665208722615174,
       "color": "#b07219"
     },
     {
       "name": "Shell",
-      "pct": 0.10528462576598241,
+      "pct": 0.1049542188156341,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.1637661635776058,
+      "pct": 0.16325222834457198,
       "color": "#8b949e"
     }
   ],
