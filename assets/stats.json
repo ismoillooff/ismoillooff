@@ -1,19 +1,19 @@
 {
-  "repos": 67,
-  "public": 42,
+  "repos": 68,
+  "public": 43,
   "private": 25,
-  "commits": 1276,
-  "products": 54,
+  "commits": 1343,
+  "products": 55,
   "live": 9,
   "language_count": 23,
-  "contributions": 1219,
-  "active_days": 61,
+  "contributions": 1287,
+  "active_days": 62,
   "longest": 21,
-  "current": 5,
-  "window_total": 1219,
+  "current": 6,
+  "window_total": 1287,
   "peak": 109,
   "updated": "2026-12-19",
-  "updated_at": "2026-12-19T17:33:27+00:00",
+  "updated_at": "2026-12-19T20:28:42+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -78,59 +78,59 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 43.16908278585265,
+      "pct": 43.12410042881411,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 37.19757143811986,
+      "pct": 37.158811419805446,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 12.38159794383802,
+      "pct": 12.368696269225653,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 2.998089464154072,
+      "pct": 2.994965442933166,
       "color": "#f1e05a"
     },
     {
       "name": "HTML",
-      "pct": 1.9617363421190386,
+      "pct": 1.9596922049990904,
       "color": "#e34c26"
     },
     {
       "name": "Dart",
-      "pct": 1.0460193378197449,
+      "pct": 1.044929381483252,
       "color": "#00B4AB"
     },
     {
-      "name": "Java",
-      "pct": 0.5468014571508123,
-      "color": "#b07219"
-    },
-    {
       "name": "PHP",
-      "pct": 0.48454750380155026,
+      "pct": 0.5882430035934318,
       "color": "#4F5D95"
     },
     {
+      "name": "Java",
+      "pct": 0.5462316878439969,
+      "color": "#b07219"
+    },
+    {
       "name": "Shell",
-      "pct": 0.09800064906133064,
+      "pct": 0.0978985319927806,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.11655307808291623,
+      "pct": 0.11643162930907328,
       "color": "#8b949e"
     }
   ],
   "focus": [
     {
       "label": "Telegram bots & Mini Apps",
-      "count": 23
+      "count": 24
     },
     {
       "label": "Websites & e-commerce",
