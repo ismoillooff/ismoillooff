@@ -2,18 +2,18 @@
   "repos": 68,
   "public": 43,
   "private": 25,
-  "commits": 1494,
+  "commits": 1509,
   "products": 56,
-  "live": 9,
+  "live": 20,
   "language_count": 23,
-  "contributions": 1460,
-  "active_days": 67,
+  "contributions": 1475,
+  "active_days": 68,
   "longest": 21,
-  "current": 11,
-  "window_total": 1460,
+  "current": 12,
+  "window_total": 1475,
   "peak": 109,
   "updated": "2026-12-25",
-  "updated_at": "2026-12-25T01:54:55+00:00",
+  "updated_at": "2026-12-25T13:43:40+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -21,55 +21,121 @@
   "streak_scope": "GitHub contribution calendar, trailing 12 months, UTC dates",
   "site_checks": [
     {
-      "name": "EduTester",
-      "url": "https://edutester.uz",
-      "status": 200,
-      "state": "responding"
-    },
-    {
-      "name": "AvtoTester",
-      "url": "https://avtotester.uz",
-      "status": 200,
-      "state": "responding"
-    },
-    {
-      "name": "Con-Dor",
+      "name": "con-dor.uz",
       "url": "https://con-dor.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "MYPRO",
-      "url": "https://mypro.uz",
+      "name": "app.con-dor.uz",
+      "url": "https://app.con-dor.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "JAWANTI PRO",
-      "url": "https://jawanti.uz",
+      "name": "boyterak.uz",
+      "url": "https://boyterak.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "ProGaming",
-      "url": "https://progaming.uz",
+      "name": "app.boyterak.uz",
+      "url": "https://app.boyterak.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "Altima Shop",
+      "name": "edutester.uz",
+      "url": "https://edutester.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "app.edutester.uz",
+      "url": "https://app.edutester.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "avtotester.uz",
+      "url": "https://avtotester.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "altimashop.uz",
       "url": "https://altimashop.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "Profi Pereezd",
+      "name": "haipeng.uz",
+      "url": "https://haipeng.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "legalprotection.uz",
+      "url": "https://legalprotection.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "master-cleaning.uz",
+      "url": "https://master-cleaning.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "mypro.uz",
+      "url": "https://mypro.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "progaming.uz",
+      "url": "https://progaming.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "jawanti.uz",
+      "url": "https://jawanti.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "spectrum-lab.uz",
+      "url": "https://spectrum-lab.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "kochatchi.com",
+      "url": "https://kochatchi.com",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "novaro-tour.uz",
+      "url": "https://novaro-tour.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "profi-pereezd.uz",
       "url": "https://profi-pereezd.uz",
       "status": 200,
       "state": "responding"
     },
     {
-      "name": "Portfolio",
+      "name": "status.nyrosoft.uz",
+      "url": "https://status.nyrosoft.uz",
+      "status": 200,
+      "state": "responding"
+    },
+    {
+      "name": "ismoillooff.uz",
       "url": "https://ismoillooff.uz",
       "status": 200,
       "state": "responding"
@@ -78,52 +144,52 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 43.175795682993446,
+      "pct": 43.1757725246493,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 37.17779449675704,
+      "pct": 37.17780849717078,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 12.30757526110665,
+      "pct": 12.307580998130296,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.0514943220096216,
+      "pct": 3.0514957444258743,
       "color": "#f1e05a"
     },
     {
       "name": "HTML",
-      "pct": 1.9424336142324397,
+      "pct": 1.9424345196737913,
       "color": "#e34c26"
     },
     {
       "name": "Dart",
-      "pct": 1.0180390590667239,
+      "pct": 1.018039533613012,
       "color": "#00B4AB"
     },
     {
       "name": "PHP",
-      "pct": 0.5731050963757777,
+      "pct": 0.5731053635216143,
       "color": "#4F5D95"
     },
     {
       "name": "Java",
-      "pct": 0.5321749042368601,
+      "pct": 0.532175152303595,
       "color": "#b07219"
     },
     {
       "name": "Shell",
-      "pct": 0.10793161481519463,
+      "pct": 0.107931665126179,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.11365594840624922,
+      "pct": 0.11365600138556073,
       "color": "#8b949e"
     }
   ],
