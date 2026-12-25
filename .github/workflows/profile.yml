@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/**", "tests/**", ".github/workflows/profile.yml"]
+    paths: ["README.md", "assets/**", "scripts/**", "tests/**", ".github/workflows/profile.yml"]
   pull_request:
-    paths: ["scripts/**", "tests/**", ".github/workflows/profile.yml"]
+    paths: ["README.md", "assets/**", "scripts/**", "tests/**", ".github/workflows/profile.yml"]
 
 permissions:
   contents: read
@@ -65,7 +65,7 @@ jobs:
           path: .profile-metrics
       - name: Publish successful snapshot
         run: |
-          rsync -a --delete assets/ .profile-metrics/assets/
+          rsync -a --delete live/ .profile-metrics/assets/
           cd .profile-metrics
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

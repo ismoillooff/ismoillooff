@@ -1,20 +1,216 @@
 {
   "user": "ismoillooff",
   "name": "Hayotbek Ismoilov",
-  "eyebrow": "FULL-STACK SOFTWARE ENGINEER  ·  UZBEKISTAN",
-  "tagline": "I design and ship business software end to end — database, API, UI, bots and servers.",
-  "roles": [
-    "Founder · MyWeb & Nyro Soft",
-    "Team Lead · Maxshi Shop",
-    "Engineer · MYPRO & MYCOM"
+  "hero": {
+    "role": "Full-Stack Developer",
+    "headline": "Full-Stack Developer building ERP, CRM, SaaS platforms, Telegram bots and AI agents for businesses.",
+    "place": "Kokand, Uzbekistan",
+    "fields": [
+      [
+        "Hayotbek Ismoilov, Kokand, Uzbekistan",
+        "From"
+      ],
+      [
+        "Your business: sales, stock, customers, staff, payments",
+        "To"
+      ]
+    ],
+    "stamp": {
+      "ring": "ISMOILLOOFF • FULL-STACK DEVELOPER • KOKAND • UZBEKISTAN •",
+      "center": "APPROVED",
+      "foot": "UZ · RU · EN"
+    },
+    "receipts": [
+      {
+        "source": "Telegram",
+        "title": "New application",
+        "lines": [
+          "Branch selected",
+          "Sent to group"
+        ]
+      },
+      {
+        "source": "Warehouse",
+        "title": "Stock received",
+        "lines": [
+          "Balance updated",
+          "Transfer ready"
+        ]
+      },
+      {
+        "source": "Click · Payme",
+        "title": "Payment confirmed",
+        "lines": [
+          "Order closed",
+          "Receipt issued"
+        ]
+      },
+      {
+        "source": "AI agent",
+        "title": "Stock requested",
+        "lines": [
+          "Access checked",
+          "Reply in Telegram"
+        ]
+      }
+    ]
+  },
+  "buttons": [
+    {
+      "id": "telegram",
+      "label": "Message on Telegram",
+      "primary": true
+    },
+    {
+      "id": "portfolio",
+      "label": "ismoillooff.uz"
+    },
+    {
+      "id": "email",
+      "label": "Send an email"
+    }
   ],
-  "phrases": [
-    "building CRM & ERP systems",
-    "shipping multi-tenant EdTech SaaS",
-    "automating business with Telegram bots",
-    "wiring AI agents into real products"
+  "projects": [
+    {
+      "id": "con-dor",
+      "title": "Con-Dor ERP",
+      "kind": "ERP for a chain of military and tactical stores",
+      "shots": [
+        "con-dor"
+      ],
+      "what": "Online store, central CRM, branch panel, POS, warehouse and finance on one database, plus mobile and Windows apps and an AI agent in Telegram.",
+      "stack": [
+        "Django 5",
+        "FastAPI",
+        "React 19",
+        "Capacitor",
+        "Electron",
+        "aiogram 3",
+        "MCP"
+      ]
+    },
+    {
+      "id": "edutester",
+      "title": "EduTester LMS",
+      "kind": "Multi-tenant SaaS for learning centers",
+      "shots": [
+        "edutester"
+      ],
+      "what": "Each center gets its own subdomain, test bank, groups, attendance, billing and an AI assistant.",
+      "stack": [
+        "Django 5.2",
+        "DRF",
+        "React 19",
+        "TypeScript",
+        "aiogram 3",
+        "Payme",
+        "Click"
+      ]
+    },
+    {
+      "id": "boyterak-pay",
+      "title": "BoyTerak Pay",
+      "kind": "Payment platform for a market",
+      "shots": [
+        "boyterak"
+      ],
+      "what": "Rent, debts and cash collection: a Telegram Mini App for sellers, collectors and cashiers, an admin panel, Click and Payme.",
+      "stack": [
+        "Django 5.2",
+        "DRF",
+        "React",
+        "TypeScript",
+        "Mini App",
+        "Click",
+        "Payme"
+      ]
+    },
+    {
+      "id": "legalprotection",
+      "title": "LegalProtection",
+      "kind": "Website, CMS and bot for a law firm",
+      "shots": [
+        "legalprotection"
+      ],
+      "what": "Each inquiry becomes its own topic in the lawyers’ Telegram group, and consultations are paid through Payme and Click.",
+      "stack": [
+        "TanStack Start",
+        "React 19",
+        "Django 5",
+        "PostgreSQL",
+        "Redis",
+        "aiogram 3"
+      ]
+    },
+    {
+      "id": "clean-master",
+      "title": "Clean Master",
+      "kind": "Corporate website and CMS",
+      "shots": [
+        "master-cleaning"
+      ],
+      "what": "An animated website and a custom Django CMS for a professional cleaning and outsourcing company.",
+      "stack": [
+        "Next.js 16",
+        "React 19",
+        "GSAP",
+        "Lenis",
+        "Django",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "id": "mycom",
+      "title": "MYCOM",
+      "kind": "Three brands, one headless CMS",
+      "shots": [
+        "jawanti",
+        "mypro",
+        "progaming"
+      ],
+      "what": "Websites for the computer brands MyPro, ProGaming and Jawanti, all served by the same Django content backend.",
+      "stack": [
+        "Next.js 15",
+        "next-intl",
+        "React 19",
+        "Vite",
+        "GSAP",
+        "Django 5"
+      ]
+    }
   ],
-  "terminal_stack": "python typescript django react",
+  "contact_sheet": [
+    {
+      "shot": "altimashop",
+      "title": "Altima Shop",
+      "what": "Tactical footwear store"
+    },
+    {
+      "shot": "avtotester",
+      "title": "AvtoTester",
+      "what": "Driving licence exam prep"
+    },
+    {
+      "shot": "haipeng",
+      "title": "Haipeng",
+      "what": "Motorcycle store"
+    },
+    {
+      "shot": "spectrum-lab",
+      "title": "Spectrum Lab",
+      "what": "Clinical laboratory"
+    },
+    {
+      "shot": "kochatchi",
+      "title": "KO‘CHATCHI",
+      "what": "Nursery and landscaping"
+    },
+    {
+      "shot": "novaro",
+      "title": "Novaro Tour",
+      "what": "Tours across Asia"
+    }
+  ],
   "exclude": {
     "names": [
       "ismoillooff",
@@ -35,256 +231,84 @@
   ],
   "live": [
     {
-      "name": "EduTester",
-      "url": "https://edutester.uz",
-      "what": "LMS & CRM for education centers and driving schools"
+      "name": "con-dor.uz",
+      "url": "https://con-dor.uz"
     },
     {
-      "name": "AvtoTester",
-      "url": "https://avtotester.uz",
-      "what": "Driving-licence exam preparation platform + Telegram bot"
+      "name": "app.con-dor.uz",
+      "url": "https://app.con-dor.uz"
     },
     {
-      "name": "Con-Dor",
-      "url": "https://con-dor.uz",
-      "what": "Army & outdoor store chain — storefront on top of a full ERP"
+      "name": "boyterak.uz",
+      "url": "https://boyterak.uz"
     },
     {
-      "name": "MYPRO",
-      "url": "https://mypro.uz",
-      "what": "Manufacturer catalog: all-in-ones, monitors, interactive panels"
+      "name": "app.boyterak.uz",
+      "url": "https://app.boyterak.uz"
     },
     {
-      "name": "JAWANTI PRO",
-      "url": "https://jawanti.uz",
-      "what": "Locally assembled PCs for schools & public procurement"
+      "name": "edutester.uz",
+      "url": "https://edutester.uz"
     },
     {
-      "name": "ProGaming",
-      "url": "https://progaming.uz",
-      "what": "Gaming hardware storefront on the shared Django CMS"
+      "name": "app.edutester.uz",
+      "url": "https://app.edutester.uz"
     },
     {
-      "name": "Altima Shop",
-      "url": "https://altimashop.uz",
-      "what": "Tactical & outdoor footwear store on Cloudflare Workers"
+      "name": "avtotester.uz",
+      "url": "https://avtotester.uz"
     },
     {
-      "name": "Profi Pereezd",
-      "url": "https://profi-pereezd.uz",
-      "what": "Moving-service sales site with price calculator & Telegram leads"
+      "name": "altimashop.uz",
+      "url": "https://altimashop.uz"
     },
     {
-      "name": "Tanishuv AI",
-      "url": "https://t.me/TanishuvAiBot",
-      "what": "Marriage-focused matchmaking bot + Mini App with AI matching"
+      "name": "haipeng.uz",
+      "url": "https://haipeng.uz"
     },
     {
-      "name": "Asiastore Operators",
-      "url": "https://t.me/AsiaOperatorsBot",
-      "what": "Sales-report bot for call-center operators → Google Sheets"
+      "name": "legalprotection.uz",
+      "url": "https://legalprotection.uz"
     },
     {
-      "name": "Portfolio",
-      "url": "https://ismoillooff.uz",
-      "what": "Personal site — all projects and case studies"
-    }
-  ],
-  "featured": [
-    {
-      "repo": "Mobile-Preview",
-      "title": "Mobile Preview",
-      "badge": "DESKTOP APP",
-      "blurb": "Windows emulator that previews web projects in real iPhone, Galaxy, Pixel and iPad frames — DevTools-protocol emulation, live reload, QR hand-off.",
-      "tags": [
-        "Electron",
-        "JavaScript",
-        "CDP",
-        "Live reload"
-      ],
-      "link": "https://github.com/ismoillooff/Mobile-Preview/releases/latest"
+      "name": "master-cleaning.uz",
+      "url": "https://master-cleaning.uz"
     },
     {
-      "repo": "NafCrm",
-      "title": "Naf CRM",
-      "blurb": "CRM / ERP for NafGroup: clients, orders, warehouse, payroll, finance and reports — real-time WebSockets, RBAC and JWT auth.",
-      "tags": [
-        "Django REST",
-        "React",
-        "Channels",
-        "Redis",
-        "Docker"
-      ]
+      "name": "mypro.uz",
+      "url": "https://mypro.uz"
     },
     {
-      "repo": "Mycom-Projects",
-      "title": "MYCOM Platform",
-      "live": "mypro.uz",
-      "blurb": "Monorepo behind mypro.uz, progaming.uz and jawanti.uz: Next.js and Vite frontends on one shared Django REST headless CMS.",
-      "tags": [
-        "Next.js",
-        "Django REST",
-        "PostgreSQL",
-        "next-intl"
-      ]
+      "name": "progaming.uz",
+      "url": "https://progaming.uz"
     },
     {
-      "repo": "Con-Dor",
-      "title": "Con-Dor Store",
-      "live": "con-dor.uz",
-      "blurb": "E-commerce platform for a tactical & outdoor store chain: catalog, cart, orders, branches, multilingual CMS, Telegram alerts.",
-      "tags": [
-        "React",
-        "Django",
-        "FastAPI",
-        "JWT",
-        "SQLite"
-      ]
+      "name": "jawanti.uz",
+      "url": "https://jawanti.uz"
     },
     {
-      "repo": "Altima-Shop",
-      "title": "Altima Shop",
-      "live": "altimashop.uz",
-      "blurb": "Online store for tactical and outdoor footwear, built with TanStack Start and deployed on Cloudflare Workers.",
-      "tags": [
-        "TanStack Start",
-        "React 19",
-        "shadcn/ui",
-        "Cloudflare"
-      ]
+      "name": "spectrum-lab.uz",
+      "url": "https://spectrum-lab.uz"
     },
     {
-      "repo": "MyWeb",
-      "title": "MyWeb Agency",
-      "blurb": "MyWeb digital agency site: Three.js / GLSL scenes, GSAP + Lenis smooth scrolling, full uz / ru / en localization.",
-      "tags": [
-        "React 19",
-        "Three.js",
-        "GSAP",
-        "GLSL",
-        "i18n"
-      ],
-      "language": "TypeScript"
+      "name": "kochatchi.com",
+      "url": "https://kochatchi.com"
     },
     {
-      "repo": "seller-agent",
-      "title": "Seller Agent",
-      "badge": "AI AGENT",
-      "blurb": "AI sales manager for a company Telegram account — Telethon + Anthropic / OpenRouter, Azure voice, consent-based lead hand-off.",
-      "tags": [
-        "Python",
-        "Telethon",
-        "Anthropic",
-        "OpenRouter"
-      ]
+      "name": "novaro-tour.uz",
+      "url": "https://novaro-tour.uz"
     },
     {
-      "repo": "sms-otp-telegram-bot",
-      "title": "SMS OTP Bot",
-      "badge": "TELEGRAM BOT",
-      "blurb": "Phone-number verification with SMS one-time codes: hashed OTPs, expiry, attempt and resend limits, idempotent sends, uz / ru.",
-      "tags": [
-        "aiogram 3",
-        "Docker",
-        "GitHub Actions",
-        "pytest"
-      ]
+      "name": "profi-pereezd.uz",
+      "url": "https://profi-pereezd.uz"
     },
     {
-      "repo": "Nyro-Soft",
-      "title": "Nyro Soft",
-      "badge": "STUDIO SITE",
-      "blurb": "Nyro Soft studio site: prerendered React Router 7, interactive demo, 4-step project brief, uz / ru with Playwright e2e tests.",
-      "tags": [
-        "React Router 7",
-        "Vite 8",
-        "TypeScript",
-        "Playwright"
-      ]
+      "name": "status.nyrosoft.uz",
+      "url": "https://status.nyrosoft.uz"
     },
     {
-      "repo": "gemini-image",
-      "title": "Gemini Image Skill",
-      "badge": "AI TOOLING",
-      "blurb": "Claude skill that generates and edits images with Google Gemini, keeps verified originals and runs visual QA.",
-      "tags": [
-        "Python",
-        "Gemini API",
-        "Claude skill",
-        "Playwright"
-      ]
-    }
-  ],
-  "private": [
-    {
-      "match": "^EduTester",
-      "title": "EduTester LMS",
-      "live": "edutester.uz",
-      "blurb": "Multi-tenant LMS for education centers & driving schools: test banks, student app, groups, schedule, attendance, billing, custom domains.",
-      "tags": [
-        "Django REST",
-        "React 19",
-        "Multi-tenant",
-        "Telegram bot"
-      ]
-    },
-    {
-      "match": "^ConDor",
-      "title": "Con-Dor ERP",
-      "live": "con-dor.uz",
-      "blurb": "ERP for an army & outdoor store chain: CRM, branch panel, POS, warehouse, payments & finance, Android apps, Telegram AI agent.",
-      "tags": [
-        "Django",
-        "FastAPI",
-        "React",
-        "Capacitor",
-        "AI agent"
-      ]
-    },
-    {
-      "match": "^AvtoTester",
-      "title": "AvtoTester.uz",
-      "live": "avtotester.uz",
-      "blurb": "Driving-licence exam prep platform: tests by ticket and topic, results, admin panel and Telegram bot, with encrypted backups.",
-      "tags": [
-        "Django",
-        "React",
-        "Vite",
-        "Telegram bot"
-      ]
-    },
-    {
-      "match": "^AsiaStore",
-      "title": "AsiaStore CRM",
-      "blurb": "Sales CRM with admin, sales-manager and seller workspaces, Meta lead-ads intake, Telegram bot and Google Sheets sync.",
-      "tags": [
-        "Django",
-        "React",
-        "Meta Leads",
-        "Google Sheets"
-      ]
-    },
-    {
-      "match": "^edu-tech$",
-      "title": "EDU TECH",
-      "blurb": "Multi-tenant education SaaS monorepo: NestJS API, Next.js web app, Flutter mobile apps and a Telegram bot.",
-      "tags": [
-        "NestJS",
-        "Next.js",
-        "Flutter",
-        "TypeScript"
-      ]
-    },
-    {
-      "match": "^RunSmm",
-      "title": "RunSMM Platform",
-      "blurb": "SMM platform: Telegram bot, Mini App and admin panel — catalog, orders & refills, balances, Click / Payme and partner API.",
-      "tags": [
-        "aiogram 3",
-        "FastAPI",
-        "React",
-        "Payme · Click"
-      ]
+      "name": "ismoillooff.uz",
+      "url": "https://ismoillooff.uz"
     }
   ],
   "focus": [
@@ -393,116 +417,6 @@
         "exe-builder",
         "frontend-tools"
       ]
-    }
-  ],
-  "badges": [
-    {
-      "id": "website",
-      "url": "https://img.shields.io/badge/ismoillooff.uz-0d1117?style=for-the-badge&logo=googlechrome&logoColor=2dd4bf"
-    },
-    {
-      "id": "telegram",
-      "url": "https://img.shields.io/badge/Telegram-0d1117?style=for-the-badge&logo=telegram&logoColor=26A5E4"
-    },
-    {
-      "id": "email",
-      "url": "https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335"
-    },
-    {
-      "id": "followers",
-      "url": "https://img.shields.io/github/followers/ismoillooff?style=for-the-badge&logo=github&label=Followers&labelColor=0d1117&color=0f766e"
-    },
-    {
-      "id": "telegram-bot",
-      "url": "https://img.shields.io/badge/-Telegram%20bot-26A5E4?style=flat-square&logo=telegram&logoColor=white"
-    },
-    {
-      "id": "stack-languages",
-      "url": "https://skillicons.dev/icons?i=py,ts,js,php,dart,html,css,bash&perline=8"
-    },
-    {
-      "id": "stack-frontend",
-      "url": "https://skillicons.dev/icons?i=react,nextjs,vite,tailwind,threejs,electron,flutter&perline=8"
-    },
-    {
-      "id": "stack-backend",
-      "url": "https://skillicons.dev/icons?i=django,fastapi,flask,nodejs,nestjs,express,bun&perline=8"
-    },
-    {
-      "id": "stack-data",
-      "url": "https://skillicons.dev/icons?i=postgres,mysql,sqlite,redis&perline=8"
-    },
-    {
-      "id": "stack-devops",
-      "url": "https://skillicons.dev/icons?i=docker,nginx,linux,ubuntu,cloudflare,workers,githubactions,git&perline=8"
-    },
-    {
-      "id": "stack-tools",
-      "url": "https://skillicons.dev/icons?i=vscode,figma,postman,vitest,md&perline=8"
-    },
-    {
-      "id": "ai-claude",
-      "url": "https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white"
-    },
-    {
-      "id": "ai-anthropic-api",
-      "url": "https://img.shields.io/badge/Anthropic%20API-191919?style=flat-square&logo=anthropic&logoColor=white"
-    },
-    {
-      "id": "ai-gemini",
-      "url": "https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white"
-    },
-    {
-      "id": "ai-openrouter",
-      "url": "https://img.shields.io/badge/OpenRouter-6566F1?style=flat-square&logo=openrouter&logoColor=white"
-    },
-    {
-      "id": "ai-mcp",
-      "url": "https://img.shields.io/badge/MCP-111111?style=flat-square&logo=modelcontextprotocol&logoColor=white"
-    },
-    {
-      "id": "ai-telegram-bot-api",
-      "url": "https://img.shields.io/badge/Telegram%20Bot%20API-26A5E4?style=flat-square&logo=telegram&logoColor=white"
-    },
-    {
-      "id": "ai-aiogram",
-      "url": "https://img.shields.io/badge/aiogram%203-2CA5E0?style=flat-square"
-    },
-    {
-      "id": "ai-telethon",
-      "url": "https://img.shields.io/badge/Telethon-0088CC?style=flat-square"
-    },
-    {
-      "id": "ai-celery",
-      "url": "https://img.shields.io/badge/Celery-37814A?style=flat-square&logo=celery&logoColor=white"
-    },
-    {
-      "id": "ai-google-sheets",
-      "url": "https://img.shields.io/badge/Google%20Sheets-34A853?style=flat-square&logo=googlesheets&logoColor=white"
-    },
-    {
-      "id": "ai-meta-lead-ads",
-      "url": "https://img.shields.io/badge/Meta%20Lead%20Ads-0467DF?style=flat-square&logo=meta&logoColor=white"
-    },
-    {
-      "id": "ai-payme",
-      "url": "https://img.shields.io/badge/Payme-00CCCC?style=flat-square"
-    },
-    {
-      "id": "ai-click",
-      "url": "https://img.shields.io/badge/Click-0073FF?style=flat-square"
-    },
-    {
-      "id": "cta-telegram",
-      "url": "https://img.shields.io/badge/Message%20on%20Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white"
-    },
-    {
-      "id": "cta-email",
-      "url": "https://img.shields.io/badge/Send%20an%20email-EA4335?style=for-the-badge&logo=gmail&logoColor=white"
-    },
-    {
-      "id": "cta-portfolio",
-      "url": "https://img.shields.io/badge/See%20my%20portfolio-0f766e?style=for-the-badge&logo=googlechrome&logoColor=white"
     }
   ]
 }
