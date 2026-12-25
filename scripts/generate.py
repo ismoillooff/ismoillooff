@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the SVG sheets used by the profile README.
+"""Generate the SVG cards used by the profile README.
 
-``--static`` draws the hero, project sheets and buttons from ``profile.config.json``
-into ``assets/``. It needs no token; run it after editing the config and commit the
-result. Without arguments the script reads every repository the token owner owns
-(public and private), checks the public domains and writes the live sheets and
-``stats.json`` into ``live/``. Private repositories only appear as aggregate numbers.
+``--static`` draws the project cards that carry screenshots into ``assets/``. It needs
+no token; run it after editing the config and commit the result. Without arguments the
+script reads every repository the token owner owns (public and private), checks the
+public websites and writes the live cards, status pills and ``stats.json`` into
+``live/``. Private repositories only ever appear as aggregate numbers, or through the
+curated entries in ``profile.config.json``.
 
 Usage:
     python scripts/generate.py --static
@@ -32,14 +33,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import sheets  # noqa: E402
+import cards  # noqa: E402
+from cards import CONFIG, plural  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 LIVE = ROOT / "live"  # refreshed by the workflow, published to the profile-metrics branch, not committed on main
-CONFIG = json.loads((ROOT / "scripts" / "profile.config.json").read_text(encoding="utf-8"))
+
+
 
 # --------------------------------------------------------------------------- GitHub API
 
@@ -211,6 +215,48 @@ def check_sites() -> list[dict]:
         return [result for result in pool.map(probe_site, CONFIG["live"]) if result is not None]
 
 
+# --------------------------------------------------------------------------- badges
+# GitHub serves README images from other hosts through its camo proxy, which
+# intermittently answers 504 for img.shields.io and skillicons.dev and then shows a
+# broken image. Badges are therefore committed to assets/badges/. Only those marked
+# "live" in the config are downloaded again on each refresh.
+
+MAX_BADGE_BYTES = 200_000
+
+
+def fetch_badge(url: str) -> bytes | None:
+    """Download one badge; None unless the answer is a well-formed SVG of sane size."""
+    request = urllib.request.Request(url, headers={"User-Agent": "profile-readme-generator",
+                                                   "Accept": "image/svg+xml"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            body = response.read(MAX_BADGE_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None
+    if len(body) > MAX_BADGE_BYTES or not body.lstrip().startswith(b"<svg"):
+        return None
+    try:
+        ET.fromstring(body)
+    except ET.ParseError:
+        return None
+    return body
+
+
+def refresh_badges(target: Path) -> list[str]:
+    """Write the badges that change (``live``) to ``target``; return the ids served from the committed copy."""
+    failed = []
+    for item in CONFIG["badges"]:
+        if not item.get("live"):
+            continue
+        body = fetch_badge(item["url"])
+        if body is None:
+            failed.append(item["id"])
+            body = (ASSETS / "badges" / f"{item['id']}.svg").read_bytes()
+        target.mkdir(parents=True, exist_ok=True)
+        (target / f"{item['id']}.svg").write_bytes(body)
+    return failed
+
+
 # --------------------------------------------------------------------------- analysis
 
 def topics(repo: dict) -> list[str]:
@@ -230,8 +276,16 @@ def parse_date(value: str) -> dt.date:
     return dt.date.fromisoformat(value[:10])
 
 
-def plural(count: int, word: str) -> str:
-    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+def primary_language(repos: list[dict]) -> tuple[str, str]:
+    totals: dict[str, list] = {}
+    for repo in repos:
+        for edge in repo["languages"]["edges"]:
+            entry = totals.setdefault(edge["node"]["name"], [0, edge["node"]["color"]])
+            entry[0] += edge["size"]
+    if not totals:
+        return "Markdown", "#083fa1"
+    name, (_, color) = max(totals.items(), key=lambda kv: kv[1][0])
+    return name, color or "#8b949e"
 
 
 def analyse(data: dict) -> dict:
@@ -305,6 +359,28 @@ def analyse(data: dict) -> dict:
     window = [(d, c) for d, c in days if d >= window_start]
     peak_day, peak = max(window, key=lambda dc: dc[1])
 
+    def card_meta(repos: list[dict], override: str | None = None) -> dict:
+        lang, color = primary_language(repos)
+        if override:  # e.g. a repo whose build output makes HTML look like the main language
+            color = next((e["node"]["color"] for r in repos for e in r["languages"]["edges"]
+                          if e["node"]["name"] == override), color)
+            lang = override
+        return {"commits": sum(commits(r) for r in repos), "repos": len(repos), "language": lang, "color": color,
+                "pushed": max(parse_date(r["pushedAt"] or r["createdAt"]) for r in repos)}
+
+    by_name = {r["name"]: r for r in owned}
+    featured = []
+    for item in CONFIG["featured"]:
+        repo = by_name.get(item["repo"])
+        if repo and not repo["isPrivate"]:
+            featured.append({**item, **card_meta([repo], item.get("language")), "url": f"https://github.com/{data['login']}/{repo['name']}"})
+
+    private = []
+    for item in CONFIG["private"]:
+        matched = [r for r in kept if r["isPrivate"] and re.search(item["match"], r["name"])]
+        if matched:
+            private.append({**item, **card_meta(matched)})
+
     public = sum(1 for r in owned if not r["isPrivate"])
     return {
         "login": data["login"],
@@ -328,10 +404,16 @@ def analyse(data: dict) -> dict:
         "window_total": sum(c for _, c in window),
         "peak": peak,
         "peak_day": peak_day,
+        "featured": featured,
+        "private_cards": private,
     }
 
 
 # --------------------------------------------------------------------------- main
+
+def slugify(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+
 
 def write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -339,26 +421,36 @@ def write(path: Path, content: str) -> None:
 
 
 def render_static() -> None:
-    """Draw the sheets that depend only on the config; these are committed on main."""
-    for suffix, compact in (("", False), ("-compact", True)):
-        write(ASSETS / f"hero{suffix}.svg", sheets.hero(CONFIG, compact))
-        write(ASSETS / f"more-sites{suffix}.svg", sheets.contact(CONFIG["contact_sheet"], compact))
-        for i, item in enumerate(CONFIG["projects"]):
-            write(ASSETS / "projects" / f"{item['id']}{suffix}.svg", sheets.project(item, compact, alt=i % 2 == 1))
-    for item in CONFIG["buttons"]:
-        write(ASSETS / "buttons" / f"{item['id']}.svg", sheets.button(item["label"], item.get("primary", False)))
+    """Cards with screenshots: they change only with the config."""
+    for name, t in cards.VARIANTS.items():
+        for item in CONFIG["projects"]:
+            write(ASSETS / "projects" / f"{item['id']}-{name}.svg", cards.showcase(t, item))
+        write(ASSETS / f"more-sites-{name}.svg", cards.contact_sheet(t, CONFIG["contact_sheet"]))
 
 
 def main() -> None:
+    if "--static" in sys.argv[1:]:
+        return render_static()
     a = analyse(fetch())
     warning = token_expiry_warning(TOKEN_EXPIRES, dt.datetime.now(dt.timezone.utc))
     if warning:
         print(warning)
     a["site_checks"] = check_sites()
     a["live"] = sum(site["state"] == "responding" for site in a["site_checks"])
-    for suffix, compact in (("", False), ("-compact", True)):
-        write(LIVE / f"activity{suffix}.svg", sheets.activity(a, compact))
-        write(LIVE / f"domains{suffix}.svg", sheets.domains(a, compact))
+    for site in a["site_checks"]:
+        write(LIVE / "status" / f"{slugify(site['name'])}.svg", cards.status_badge(site, a["updated_label"]))
+    failed = refresh_badges(LIVE / "badges")
+    if failed:
+        print(f"::warning title=Badges kept from last copy::Could not download {', '.join(failed)}; "
+              "the committed copies are shown instead.")
+    for name, t in cards.VARIANTS.items():
+        for card in ("hero", "stats", "languages", "focus", "activity", "footer"):
+            draw = getattr(cards, card if card in ("hero", "footer") else f"{card}_card")
+            write(LIVE / f"{card}-{name}.svg", draw(t, a))
+        for item in a["featured"]:
+            write(LIVE / "cards" / f"{slugify(item['repo'])}-{name}.svg", cards.project_card(t, item, private=False))
+        for item in a["private_cards"]:
+            write(LIVE / "cards" / f"private-{slugify(item['title'])}-{name}.svg", cards.project_card(t, item, private=True))
 
     summary = {key: a[key] for key in ("repos", "public", "private", "commits", "products", "live", "language_count",
                                        "contributions", "active_days", "longest", "current", "window_total", "peak")}
@@ -373,4 +465,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    render_static() if "--static" in sys.argv[1:] else main()
+    main()
+

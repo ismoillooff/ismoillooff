@@ -33,7 +33,7 @@ Organization-owned repositories are not included in personal owned-repo totals.
 
 Missing/expired credentials and incomplete API responses fail the workflow and
 preserve the last successful cards. The failed run shows in the Actions tab;
-the timestamp on the domains sheet shows when the data was actually fetched.
+the timestamp on the cards shows when the data was actually fetched.
 The `profile-metrics` branch must exist before the first run (initially copied
 from `main`). Frequent generated commits stay off `main` and do not inflate its
 default-branch history.
@@ -44,40 +44,47 @@ working. From 14 days before expiry, each run adds a **Renew METRICS_TOKEN** war
 to the workflow summary (read from GitHub's token-expiration response header).
 The workflow deliberately does not reuse unrelated repository secrets.
 
-## Sheets
+## Cards and badges
 
-The README uses the "waybill" design of ismoillooff.uz: carbon indigo, paper white and
-one violet stamp ink. The ground is neither black nor white, so one drawing serves
-GitHub's light and dark themes. Every sheet has a wide and a `-compact` drawing; the
-README switches at 1011 px with `<picture>`.
+Every card has four files: `-dark`, `-light`, `-compact-dark` and `-compact-light`. The
+README loads the compact ones up to 1011 px. Keep the compact source spelled
+`(prefers-color-scheme:dark)`, without a space: GitHub replaces the whole media query of any
+source containing `prefers-color-scheme: dark`, and compact cards would then appear on wide
+screens. A test checks this.
 
-- **Fixed sheets** (`assets/`): hero, projects, contact sheet and buttons. Edit
-  `scripts/profile.config.json`, run `python scripts/generate.py --static` and commit.
-  A test fails when the committed files do not match the config.
-- **Live sheets** (`activity`, `domains`): written to `live/` by the workflow and
-  published to `profile-metrics/assets/`. They are not committed on `main`.
-- **Screenshots** (`scripts/brand/shots/`): 1440×900 captures of the live sites, stored
-  as WebP at 1040×650 (projects) or 560×350 (contact sheet). Replace the file after a
-  site is redesigned.
-- **Fonts** (`scripts/brand/fonts.json`): Sofia Sans, Sofia Sans Extra Condensed and
-  Martian Mono, subset to Latin and embedded, because an SVG shown as an image cannot
-  load anything. Licensed under the SIL OFL 1.1, see `scripts/brand/OFL-*.txt`.
+- **Fixed files** (`assets/` on `main`): project cards with screenshots, the "more live
+  sites" card and the badges. Edit `scripts/profile.config.json`, run
+  `python scripts/generate.py --static` and commit. A test fails when the committed cards
+  do not match the config.
+- **Live files** (`profile-metrics/assets/`): banner, analytics, repository cards, footer,
+  status pills and the followers badge. The workflow draws them into `live/`, which is not
+  committed on `main`.
+- **Screenshots** (`scripts/shots/`): 1440×900 captures of the live sites, stored as WebP
+  at 1040×650 (projects) or 560×350 (more live sites). Replace the file after a site is
+  redesigned.
+- **Badges** (`assets/badges/`): copies of shields.io and skillicons.dev images, because
+  GitHub's image proxy intermittently answers 504 for those hosts. To add one, list it under
+  `badges` in the config, save the SVG from its `url` and commit it. Only badges marked
+  `"live": true` are downloaded again on each refresh; if that fails, the committed copy is
+  shown. The profile-views counter (komarev.com) stays external on purpose: a copy would
+  stop counting.
 
 ## What each number means
 
 | Card | Source and definition |
 | --- | --- |
 | Repositories | All token-accessible repositories owned by this user, including forks, archives and empty repositories. Public/private split comes from API visibility. |
-| Default-branch commits | Sum of default-branch histories for non-fork owned repos, all authors. Not the user's personal commit count. Copies/mirrors can share commits. |
+| Repo commits | Sum of default-branch histories for non-fork owned repos, all authors. Not the user's personal commit count. Copies/mirrors can share commits. |
 | Contributions | GitHub contribution-calendar total for the trailing 12 months, with the token's permitted visibility. GitHub contribution eligibility rules apply. |
 | Project groups | Non-fork repositories after exclusions and family regexes in `scripts/profile.config.json`. New unmatched repos form new groups. This does not certify that a product shipped. |
-| Domains answering | Every site under `live` in the config that returned HTTP 2xx/3xx to the runner, out of all checked. A check mark means it answered; a crossed-out name means it did not. This is a reachability check, not an uptime guarantee. |
+| Sites responding | Configured HTTPS websites returning HTTP 2xx/3xx from the runner, shown as responding/checked. Telegram links are excluded: a landing page cannot verify bot health. This is a reachability check, not an uptime guarantee. |
+| Live-table status pills | `assets/status/<site>.svg`, one per configured website, from the same runner check: `online` (2xx/3xx), `HTTP <code>` (other HTTP answer) or `offline` (no answer). Generated here because third-party badge services often cannot reach `.uz` hosts. |
 | Languages | GitHub language bytes, using the largest repo per project group to reduce duplicate versions. Each repo's top 25 languages are requested. |
-| Longest streak | Activity in the trailing 12-month calendar using UTC dates; not lifetime records. A current streak may end yesterday if today has no contributions yet. |
+| Active days / longest streak | Activity in the trailing 12-month calendar using UTC dates; not lifetime records. A current streak may end yesterday if today has no contributions yet. |
 
 The public `assets/stats.json` snapshot contains aggregate counts and configured
 public website checks. Raw API payloads and uncurated private repository names
-are never published.
+are never published. Only explicitly curated private project cards are generated.
 
 ## Editing and validation
 

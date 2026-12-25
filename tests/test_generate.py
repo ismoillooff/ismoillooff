@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("generate", ROOT / "scripts" / "generate.py")
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
+c = g.cards
 
 
 def repo(name, private=False, fork=False, commits=5, size=100, language="Python"):
@@ -72,9 +73,9 @@ class AnalyticsTests(unittest.TestCase):
     def test_no_activity_and_empty_repository_inventory_render(self):
         result = g.analyse(fixture([], counts=(0, 0, 0, 0, 0)))
         result.update(live=0, site_checks=[])
-        for compact in (False, True):
-            for render in (g.sheets.activity, g.sheets.domains):
-                ET.fromstring(render(result, compact))
+        for theme in c.VARIANTS.values():
+            for render in (c.hero, c.stats_card, c.languages_card, c.focus_card, c.activity_card, c.footer):
+                ET.fromstring(render(theme, result))
         self.assertEqual((result["longest"], result["current"], result["language_count"]), (0, 0, 0))
 
     def test_partial_duplicate_and_wrong_owner_fail(self):
@@ -140,6 +141,21 @@ class AnalyticsTests(unittest.TestCase):
         with patch.object(g.urllib.request, "urlopen", side_effect=TimeoutError):
             self.assertEqual(g.probe_site(site)["state"], "unreachable")
 
+    def test_status_badges_cover_every_state(self):
+        cases = [({"state": "responding", "status": 200}, "online"),
+                 ({"state": "http_error", "status": 503}, "HTTP 503"),
+                 ({"state": "unreachable", "status": None}, "offline")]
+        for extra, label in cases:
+            site = {"name": "Demo & Co", "url": "https://example.com", **extra}
+            with self.subTest(label=label):
+                svg = c.status_badge(site, "Dec 8, 09:00 UTC")
+                root = ET.fromstring(svg)
+                self.assertIn(f">{label}<", svg)
+                self.assertIn("example.com", svg)
+                self.assertGreater(float(root.get("width")), 40)
+        self.assertNotIn('class="pulse"', c.status_badge({"name": "d", "url": "https://example.com",
+                                                          "state": "unreachable", "status": None}, "now"))
+
     def test_token_expiry_warning_only_near_expiry(self):
         now = dt.datetime(2026, 12, 20, tzinfo=dt.timezone.utc)
         self.assertIsNone(g.token_expiry_warning(None, now))
@@ -152,52 +168,78 @@ class AnalyticsTests(unittest.TestCase):
         self.assertIn("Jan 1, 2027", g.token_expiry_warning("2027-01-01 09:00:00 +0500", now))
         self.assertIn("has expired", g.token_expiry_warning("2026-12-19 00:00:00 UTC", now))
 
-    def test_domain_sheet_marks_sites_that_do_not_answer(self):
+    def test_streak_labels_use_singular_for_one_day(self):
         result = g.analyse(fixture())
-        result.update(live=1, site_checks=[
-            {"name": "up.uz", "url": "https://up.uz", "status": 200, "state": "responding"},
-            {"name": "down.uz", "url": "https://down.uz", "status": None, "state": "unreachable"}])
-        svg = g.sheets.domains(result, False)
-        self.assertIn("1 of 2 domains answering", svg)
-        self.assertEqual(svg.count("line-through"), 1)
+        result.update(live=0, site_checks=[])
+        svg = c.stats_card(c.VARIANTS["dark"], result)
+        self.assertIn("current: 1 day<", svg)
+        self.assertIn(">2 days<", svg)
 
-    def test_streak_label_uses_singular_for_one_day(self):
-        result = g.analyse(fixture(counts=(0, 3, 0, 0, 0)))
-        self.assertIn(">1 day<", g.sheets.activity(result, False))
+    def test_fetch_badge_accepts_only_wellformed_svg(self):
+        def answer(body):
+            response = MagicMock()
+            response.__enter__.return_value.read.return_value = body
+            return response
+        svg = b'  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'
+        cases = [(svg, svg), (b"<!doctype html><html></html>", None), (b"<svg><unclosed></svg>", None),
+                 (b"<svg>" + b" " * g.MAX_BADGE_BYTES + b"</svg>", None)]
+        for body, expected in cases:
+            with self.subTest(body=body[:20]), patch.object(g.urllib.request, "urlopen", return_value=answer(body)):
+                self.assertEqual(g.fetch_badge("https://img.shields.io/badge/x-1-blue"), expected)
+        with patch.object(g.urllib.request, "urlopen", side_effect=TimeoutError):
+            self.assertIsNone(g.fetch_badge("https://img.shields.io/badge/x-1-blue"))
 
-    def test_text_stays_inside_every_fixed_sheet(self):
-        for item in g.CONFIG["projects"]:
-            for size, limit in ((46, 308), (44, 348)):
-                self.assertLessEqual(g.sheets.width(item["title"], size, "display"), limit, item["title"])
-            for size, limit in ((15, 330), (16, 348)):
-                self.assertLessEqual(g.sheets.width(item["kind"], size, "sans"), limit, item["title"])
-            for line in g.sheets.wrap_items(item["stack"], 10, "mono", 308):
-                self.assertLessEqual(g.sheets.width(line, 10, "mono"), 308, line)
-                self.assertFalse(line.startswith("·") or line.endswith("·"), line)
+    def test_failed_badge_download_uses_committed_copy(self):
+        badges = [{"id": "followers", "url": "https://example.com/f", "live": True}, {"id": "website", "url": "https://example.com/w"}]
+        for body, failed in ((None, ["followers"]), (b"<svg/>", [])):
+            with self.subTest(body=body), tempfile.TemporaryDirectory() as tmp, \
+                 patch.dict(g.CONFIG, {"badges": badges}), patch.object(g, "fetch_badge", return_value=body):
+                self.assertEqual(g.refresh_badges(Path(tmp)), failed)
+                expected = body or (ROOT / "assets" / "badges" / "followers.svg").read_bytes()
+                self.assertEqual((Path(tmp) / "followers.svg").read_bytes(), expected)
+                self.assertFalse((Path(tmp) / "website.svg").exists())  # static badges are served from main
 
-    def test_committed_sheets_match_the_config(self):
+    def test_committed_cards_match_config(self):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(g, "ASSETS", Path(tmp)):
                 g.render_static()
-            drawn = {p.relative_to(tmp).as_posix(): p.read_text(encoding="utf-8") for p in Path(tmp).rglob("*.svg")}
-        committed = {p.relative_to(ROOT / "assets").as_posix(): p.read_text(encoding="utf-8")
-                     for p in (ROOT / "assets").rglob("*.svg")}
-        self.assertEqual(sorted(drawn), sorted(committed))
-        stale = [name for name in drawn if drawn[name] != committed[name]]
-        self.assertEqual(stale, [], "run: python scripts/generate.py --static")
+            drawn = {f.relative_to(tmp).as_posix(): f.read_bytes() for f in Path(tmp).rglob("*.svg")}
+        kept = {f.relative_to(ROOT / "assets").as_posix(): f.read_bytes().replace(b"\r\n", b"\n")
+                for f in (ROOT / "assets").rglob("*.svg") if f.parent.name != "badges"}
+        self.assertEqual(sorted(drawn), sorted(kept), "run: python scripts/generate.py --static")
+        self.assertEqual([n for n in drawn if drawn[n] != kept[n]], [], "run: python scripts/generate.py --static")
 
-    def test_readme_images_exist_and_come_from_this_repository(self):
+    def test_readme_images_exist(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        raw = "https://raw.githubusercontent.com/ismoillooff/ismoillooff/"
-        live, fixed = raw + "profile-metrics/assets/", raw + "main/"
-        images = re.findall(r'(?:src|srcset)="([^"]+)"', readme)
-        self.assertTrue(images)
-        for image in images:
-            if image.startswith(live):
-                self.assertIn(image[len(live):], {"activity.svg", "activity-compact.svg", "domains.svg", "domains-compact.svg"})
-            else:
-                self.assertTrue(image.startswith(fixed), image)
-                self.assertTrue((ROOT / image[len(fixed):]).is_file(), image)
+        for host in ("img.shields.io", "skillicons.dev"):
+            self.assertNotIn(host, readme, "load badges from assets/badges, not through GitHub's image proxy")
+        base = "https://raw.githubusercontent.com/ismoillooff/ismoillooff/"
+        data = fixture([repo(item["repo"]) for item in g.CONFIG["featured"]]
+                       + [repo(re.sub(r"[\^$]", "", item["match"]), True) for item in g.CONFIG["private"]])
+        checks = [{**site, "status": 200, "state": "responding"} for site in g.CONFIG["live"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(g, "LIVE", Path(tmp)), patch.object(g, "fetch", return_value=data), \
+                 patch.object(g, "check_sites", return_value=checks), patch.object(g, "fetch_badge", return_value=None), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                g.main()
+            for branch, folder in (("main", ROOT / "assets"), ("profile-metrics", Path(tmp))):
+                used = set(re.findall(re.escape(f"{base}{branch}/assets/") + r"([^\"\s)]+)", readme))
+                self.assertTrue(used)
+                self.assertEqual([name for name in sorted(used) if not (folder / name).is_file()], [])
+
+    def test_readme_sources_survive_github_theme_script(self):
+        # GitHub replaces the whole query of a source containing "prefers-color-scheme: dark" (with the space).
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for media in re.findall(r'media="([^"]+)"', readme):
+            self.assertIn(media, ("(max-width: 1011px)", "(max-width: 1011px) and (prefers-color-scheme:dark)",
+                                  "(prefers-color-scheme: dark)"))
+
+    def test_hero_never_uses_an_empty_clip(self):
+        result = g.analyse(fixture())
+        result.update(live=0, site_checks=[])
+        for theme in c.VARIANTS.values():
+            for values in re.findall(r'attributeName="width"[^>]* values="([^"]+)"', c.hero(theme, result)):
+                self.assertGreater(min(map(float, values.split(";"))), 0)
 
     def test_failed_api_never_rewrites_existing_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -214,12 +256,12 @@ class AnalyticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             checks = [{"name": "demo", "url": "https://example.com", "status": 200, "state": "responding"}]
             with patch.object(g, "LIVE", Path(tmp)), patch.object(g, "fetch", return_value=fixture()), \
-                 patch.object(g, "check_sites", return_value=checks), \
+                 patch.object(g, "check_sites", return_value=checks), patch.object(g, "fetch_badge", return_value=None), \
                  contextlib.redirect_stdout(io.StringIO()):
                 g.main()
             summary = json.loads((Path(tmp) / "stats.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["live"], 1)
-            self.assertIn(">example.com<", (Path(tmp) / "domains.svg").read_text(encoding="utf-8"))
+            self.assertIn(">online<", (Path(tmp) / "status" / "demo.svg").read_text(encoding="utf-8"))
             self.assertEqual(summary["updated_at"], "2026-12-02T08:15:00+00:00")
             for file in Path(tmp).rglob("*"):
                 if file.is_file():
