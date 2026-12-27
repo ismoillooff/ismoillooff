@@ -13,7 +13,7 @@
   "window_total": 1525,
   "peak": 109,
   "updated": "2026-12-27",
-  "updated_at": "2026-12-27T15:42:53+00:00",
+  "updated_at": "2026-12-27T20:08:50+00:00",
   "source": "GitHub GraphQL API",
   "scope": "token-accessible owned repositories, including forks",
   "commit_scope": "sum of non-fork default-branch histories, all authors; mirrors may overlap",
@@ -144,52 +144,52 @@
   "languages": [
     {
       "name": "TypeScript",
-      "pct": 43.126069558061225,
+      "pct": 43.12566826184201,
       "color": "#3178c6"
     },
     {
       "name": "Python",
-      "pct": 37.45996166753717,
+      "pct": 37.46183464392919,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "pct": 12.185020342800579,
+      "pct": 12.184096654653551,
       "color": "#663399"
     },
     {
       "name": "JavaScript",
-      "pct": 3.0032341643309777,
+      "pct": 3.0030065035046274,
       "color": "#f1e05a"
     },
     {
       "name": "HTML",
-      "pct": 1.9123345049216178,
+      "pct": 1.9121895399838786,
       "color": "#e34c26"
     },
     {
       "name": "Dart",
-      "pct": 1.001938512800191,
+      "pct": 1.0018625606308647,
       "color": "#00B4AB"
     },
     {
       "name": "PHP",
-      "pct": 0.564041293727338,
+      "pct": 0.5639985364530133,
       "color": "#4F5D95"
     },
     {
       "name": "Java",
-      "pct": 0.5237584229719779,
+      "pct": 0.5237187193495306,
       "color": "#b07219"
     },
     {
       "name": "Shell",
-      "pct": 0.11178308213147473,
+      "pct": 0.11177460839034849,
       "color": "#89e051"
     },
     {
       "name": "Other",
-      "pct": 0.11185845071744832,
+      "pct": 0.11184997126298983,
       "color": "#8b949e"
     }
   ],
